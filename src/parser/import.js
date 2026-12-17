@@ -99,13 +99,19 @@ function kindOf(name,header){
 }
 const DB_RE=/^ascend_pytorch_profiler(?:_[\w-]+)?\.db$/i;
 const entryLimit=name=>DB_RE.test(baseName(name))?2**31-1:MAX_ENTRY_BYTES;
+function taskIO(db,i){
+  const io=db.io?.[db.ioIndex?.[i]],m=db.counters?.[i];
+  if(!m)return io;
+  return {...io,flops:m.flops,hbm:m.hbm_bytes??(m.hbm_read_bytes+m.hbm_write_bytes)};
+}
 function databaseDetail(db){
   const st=new OpStore(db.total+db.commTasks.length);
   st.epoch=db.epoch;
   const metrics=new Map(db.pmu.map(v=>[variantKey(v),v.m]));
   for(let i=0;i<db.events.length;i+=4){
-    const [s,d,k,stream]=db.events.subarray(i,i+4),r=db.opstack[k];
+    const [s,d,k,stream]=db.events.subarray(i,i+4),r=db.opstack[k]||taskIO(db,i/4);
     if(!r)continue;
+    st.io[st.n]=taskIO(db,i/4);
     const m=metrics.get(variantKey(r));
     st.push(s,d,0,r.op,r.name,r.core,String(stream),r.shape,r.dtype,-1,m?.aic_mac_ratio??-1,m?.aic_mte2_ratio??-1);
   }
@@ -123,12 +129,14 @@ function selectAuxiliary(){
     for(const key of ['comp','cno','ovl','comm','free','stage','bub','prep'])S.step[key]=sum(used.map(x=>x[key]));
   }
   S.primary.hccl=select(S.commFiles)?.items;
-  const db=select(S.databases),st=S.primary.store;
+  const db=S.primary.fromDb?S.databases.find(d=>d.path===S.primary.path):select(S.databases),st=S.primary.store;
   if(!db)return;
   const shift=db.epoch-st.epoch;
   const at=new Map();
   const key=(s,name)=>Math.round(s*1000)+'|'+name;
   for(let i=0;i<db.events.length;i+=4){
+    const io=taskIO(db,i/4);
+    if(io)at.set('io'+key(db.events[i]+shift,io.name),io);
     const row=db.opstack[db.events[i+2]];
     if(row)at.set(key(db.events[i]+shift,row.name),row);
   }
@@ -136,10 +144,14 @@ function selectAuxiliary(){
   st.sources=new Array(st.n);
   let hits=0;
   for(let i=0;i<st.n;i++){
-    const row=at.get(key(st.t[i],st.get(i,'name')));
+    const k=key(st.t[i],st.get(i,'name')),row=at.get(k),io=at.get('io'+k);
+    if(io && !S.primary.fromDb){
+      const prev=st.io[i];
+      st.io[i]=prev?{...io,flops:positive(prev.flops)||io.flops,hbm:Number.isFinite(prev.hbm)?prev.hbm:io.hbm}:io;
+    }
     if(row){st.sources[i]=row;hits++;}
   }
-  if(hits||S.primary.fromDb){S.primary.db=db;st.shift=shift;}
+  if(hits||S.primary.fromDb||st.io.some(x=>x?.name)){S.primary.db=db;st.shift=shift;}
 }
 let importing=false;
 function importStage(text){
@@ -166,7 +178,7 @@ async function ingestAll(list){
   if(importing){toast('请等待本次解析完成');return;}
   importing=true;
   BIG_SKIPPED.length=0;
-  const controls=$$('#btn-add,#btn-dir,#btn-demo,#btn-clear,#btn-export');
+  const controls=$$('#btn-add,#btn-dir,#btn-demo,#btn-clear,#btn-export,[data-pick],#drop .ring');
   controls.forEach(b=>b.disabled=true);
   importStage('正在检查文件…');
   try{await importProfile(list);}
@@ -217,6 +229,10 @@ async function ingestCSV(file,path){
         dtype:find('Input Data Types'),cube:find('cube_utilization(%)'),mac:find('aic_mac_ratio'),
         m2a:find('aic_mte2_ratio'),m2v:find('aiv_mte2_ratio')};
       if(ix.d<0||ix.type<0){kind='skip';return;}
+      const exact=(...names)=>header.findIndex(h=>names.includes(hn(h)));
+      const io={out:exact('output shapes','outputshapes'),ot:exact('output data types','outputdatatypes'),flops:exact('flops','flops(op)'),
+        hbm:exact('hbm_bytes','hbm bytes'),read:exact('hbm_read_bytes','hbm read bytes'),write:exact('hbm_write_bytes','hbm write bytes'),
+        chip:exact('soc version','soc_version','chip name','chip_name','device name'),blocks:exact('block num'),device:exact('device_id','device id')};
       const st=new OpStore();
       const m=/rank[_-]?(\d+)/i.exec(path||file.name);
       const rec={name:file.name,path:path||file.name,rank:m?+m[1]:null,store:st};
@@ -231,6 +247,10 @@ async function ingestCSV(file,path){
         const t=dot>0&&/^\d+\.\d+$/.test(raw)?(Number(raw.slice(0,dot))-st.epoch)+Number(raw.slice(dot)):val-st.epoch;
         const cu=ix.cube>=0?num(r[ix.cube]):NaN,mc=ix.mac>=0?num(r[ix.mac]):NaN;
         const m2=ix.m2a>=0?num(r[ix.m2a]):(ix.m2v>=0?num(r[ix.m2v]):NaN);
+        if(!st.n){st.chip=r[io.chip];st.deviceId=r[io.device];}
+        if(r[ix.core]==='AI_CORE')st.maxBlocks=Math.max(st.maxBlocks||0,num0(r[io.blocks]));
+        const hbm=num(r[io.hbm]),read=num(r[io.read]),write=num(r[io.write]);
+        st.io[st.n]={outShape:r[io.out],outType:r[io.ot],flops:num(r[io.flops]),hbm:hbm>=0?hbm:read>=0&&write>=0?read+write:null};
         st.push(t,d,ix.w>=0?num0(r[ix.w]):0,
           (r[ix.type]||'').trim(),(ix.name>=0?r[ix.name]||'':'').trim(),
           (ix.core>=0?r[ix.core]||'':'').trim(),(ix.stream>=0?r[ix.stream]||'':'').trim(),
@@ -295,6 +315,10 @@ async function ingestCSV(file,path){
 async function ingestJSON(file,path){
   const txt=await file.text();
   let d;try{d=JSON.parse(txt);}catch(e){return {kind:'skip',rows:0,err:'JSON 解析失败'};}
+  if(DEVICE_INFO_FILE.test(file.name)){
+    const meta=readDeviceInfo(d,path);S.devices.push(...meta);
+    return {kind:'device',rows:meta.length};
+  }
   if(/^communication\.json$/i.test(file.name)){
     const items=[];
     for(const section of [d,...Object.values(d)]){
@@ -340,7 +364,7 @@ const baseName=p=>String(p||'').split(/[\\/]/).pop();
 /* 只取需要的条目，避免把整个包解进内存 */
 const wantEntry=p=>{
   const b=baseName(p);
-  if(!b||b.startsWith('._')||(!DB_RE.test(b)&&!RELEVANT.test(b)))return false;
+  if(!b||b.startsWith('._')||(!DB_RE.test(b)&&!DEVICE_INFO_FILE.test(b)&&!RELEVANT.test(b)))return false;
   /* 二进制栈映射表页面并不解析（可读帧只在 python_tracer_hash），大包里可达 100MB+，直接跳过省内存 */
   return !/python_tracer_func|op_range|op_mark/i.test(b);
 };
@@ -533,23 +557,23 @@ async function filesFromDataTransfer(dt){
   const out=[];
   const items=Array.from(dt.items||[]).map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
   if(!items.length)return Array.from(dt.files||[]).map(f=>({file:f,path:f.name}));
-  const walk=async(entry,depth)=>{
-    if(depth>7||out.length>1500)return;
+  const walk=async entry=>{
     if(entry.isFile){
+      if(!wantEntry(entry.name)&&!ARCHIVE_RE.test(entry.name)&&!UNSUPPORTED_RE.test(entry.name))return;
       const f=await new Promise(r=>entry.file(r,()=>r(null)));
       if(f)out.push({file:f,path:entry.fullPath||f.name});
     }else if(entry.isDirectory){
       const rd=entry.createReader();let batch;
-      do{batch=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const e of batch)await walk(e,depth+1);}while(batch.length&&out.length<1500);
+      do{batch=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const e of batch)await walk(e);}while(batch.length);
     }
   };
-  for(const it of items)await walk(it,0);
+  for(const it of items)await walk(it);
   return out;
 }
 
 /* 每次导入都整体替换旧数据（含示例），避免新旧混杂导致主 rank 选错 */
 function resetState(){
-  S.files=[];S.details=[];S.opstat=[];S.apistat=[];S.commstat=[];S.step=null;S.trace=null;S.commFiles=[];S.stepFiles=[];
+  S.files=[];S.details=[];S.opstat=[];S.apistat=[];S.commstat=[];S.step=null;S.trace=null;S.commFiles=[];S.stepFiles=[];S.devices=[];
   TL.cache=null;TL.zoom=1;TL.off=0;TL.highlight=null;TL.mx=null;TL.my=null;
   S.primary=null;S.A=null;S.stack=null;S.pmu=[];S.opstack=[];S.databases=[];S.db=null;S.dbErrors=[];
 }
@@ -587,7 +611,7 @@ async function importProfile(list){
     return;
   }
   const backup={files:S.files,details:S.details,opstat:S.opstat,apistat:S.apistat,
-    commstat:S.commstat,step:S.step,trace:S.trace,commFiles:S.commFiles,stepFiles:S.stepFiles,primary:S.primary,A:S.A,stack:S.stack,
+    commstat:S.commstat,step:S.step,trace:S.trace,commFiles:S.commFiles,stepFiles:S.stepFiles,devices:S.devices,primary:S.primary,A:S.A,stack:S.stack,
     pmu:S.pmu,opstack:S.opstack,db:S.db,databases:S.databases,dbErrors:S.dbErrors};
   resetState();
   picked.sort((a,b)=>b.file.size-a.file.size);
@@ -604,7 +628,7 @@ async function importProfile(list){
         /* 带栈文件：tracer_hash 取可读帧；其余标志文件登记为 stack 类别 */
         r=/python_tracer_hash/i.test(file.name)?await ingestStackFile(file):{kind:'stack',rows:0};
       }
-      else r=file.name.toLowerCase().endsWith('.json')?await ingestJSON(file,path):await ingestCSV(file,path);
+      else r=(DEVICE_INFO_FILE.test(file.name)||file.name.toLowerCase().endsWith('.json'))?await ingestJSON(file,path):await ingestCSV(file,path);
       S.files.push({name:file.name,path,size:file.size,kind:r.kind,rows:r.rows});
       if(r.kind==='skip')toast(`跳过 ${esc(file.name)}（未识别表头）`);
     }catch(e){
@@ -619,7 +643,7 @@ async function importProfile(list){
 
   BIG_SKIPPED.length=0;
   if(!S.details.some(d=>d.store.n)&&S.databases.length){
-    for(const d of S.databases)if(d.opstack.length)S.details.push(databaseDetail(d));
+    for(const d of S.databases)if(d.opstack.length||d.io?.length)S.details.push(databaseDetail(d));
   }
   S.details=S.details.filter(d=>d.store.n>0);
   if(!S.details.length){

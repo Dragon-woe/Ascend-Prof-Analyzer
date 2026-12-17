@@ -66,7 +66,7 @@ class OpStore{
     this.type=new Int32Array(cap);this.name=new Int32Array(cap);this.core=new Int32Array(cap);
     this.stream=new Int32Array(cap);this.shape=new Int32Array(cap);this.dtype=new Int32Array(cap);
     this.cube=new Float32Array(cap);this.mac=new Float32Array(cap);this.mte2=new Float32Array(cap);
-    this.str=[];this.map=new Map();
+    this.io=[];this.str=[];this.map=new Map();
   }
   sid(s){let i=this.map.get(s);if(i===undefined){i=this.str.length;this.str.push(s);this.map.set(s,i);}return i;}
   grow(){
@@ -91,7 +91,7 @@ const S={
   files:[],          // {name,path,size,kind,rows}
   details:[],        // {name,rank,store}
   opstat:[],apistat:[],commstat:[],step:null,
-  commFiles:[],stepFiles:[],
+  commFiles:[],stepFiles:[],devices:[],
   trace:null,        // {comm:[],host:[]}
   stack:null,        // 带栈解析：{frames:[{file,line,fn,mod}],mods:[...],source}
   db:null,databases:[],dbErrors:[],

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
-const files=['core','parser/import','analyzer/intervals','analyzer/profile','analyzer/structure','analyzer/findings','demo'];
+const files=['core','analyzer/hardware','analyzer/utilization','parser/import','analyzer/intervals','analyzer/profile','analyzer/structure','analyzer/findings','demo'];
 const code=files.map(file=>readFileSync('src/'+file+'.js','utf8')).join('\n');
 const evaluate=script=>runInNewContext(code+'\n'+script,{renderAll(){},go(){},setTimeout(){},document:{querySelector(){return {}}}});
 test('Concurrent communication is counted once, even out of order',()=>{
@@ -27,4 +27,18 @@ test('Offline build has embedded SQLite and no capture payload',()=>{
  assert.match(file,/id="sql-wasm">AGFzb/);
  assert.match(file,/connect-src 'none'/);
  assert.doesNotMatch(file,/id="profile-data"|<script[^>]+src=|<iframe/i);
+});
+
+test('Dropped folders scan nested children and all directory batches',async()=>{
+ const rows=await evaluate(`
+ const file={isFile:true,name:'kernel_details.csv',fullPath:'/run/rank_2/kernel_details.csv',file:ok=>ok({name:'kernel_details.csv'})};
+ const dir=child=>({isDirectory:true,createReader(){
+   const batches=[[{isFile:true,name:'ignored.dat'}],[child],[]];
+   return {readEntries:ok=>ok(batches.shift())};
+ }});
+ let entry=file;
+ for(let i=0;i<10;i++)entry=dir(entry);
+ filesFromDataTransfer({items:[{webkitGetAsEntry:()=>entry}]})`);
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].path,'/run/rank_2/kernel_details.csv');
 });

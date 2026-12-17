@@ -37,12 +37,23 @@ function analyzeProfiler(db){
     const biz=!/(^|\/)(site-packages|dist-packages|torch|torch_npu|mindiesd|python\d+\.\d+)\//i.test(path);
     frames.set(id,{value,biz});
   });
+  const hardware={},io=[],ioIds=new Map();
+  if(tables.has('NPU_INFO'))scan('SELECT id,name FROM NPU_INFO LIMIT 1',(id,name)=>Object.assign(hardware,{id,name}));
+  const columns=new Set();
+  scan("PRAGMA table_info(COMPUTE_TASK_INFO)",(_,name)=>columns.add(name.toLowerCase()));
+  const output=['outputShapes','outputDataTypes','blockNum'].map(k=>columns.has(k.toLowerCase())?'i.'+k:'NULL').join(',');
   let epoch=0;
   scan('SELECT CAST(min(startNs)/1000000000 AS INTEGER) FROM TASK',sec=>epoch=sec*1000000);
   const offset=col=>'('+col+' - '+epoch+'*1000)/1000.0';
   const variants=new Map(), tasks=new Map(), byConnection=new Map();
-  scan('SELECT t.globalTaskId,t.connectionId,(t.endNs-t.startNs)/1000.0,i.name,i.opType,i.taskType,i.inputShapes,i.inputDataTypes,'+offset('t.startNs')+',t.streamId FROM TASK t NOT INDEXED JOIN COMPUTE_TASK_INFO i USING(globalTaskId)',
-    (id,conn,us,n,op,core,sh,dt,start,stream)=>{
+  scan('SELECT t.globalTaskId,t.connectionId,(t.endNs-t.startNs)/1000.0,i.name,i.opType,i.taskType,i.inputShapes,i.inputDataTypes,'+offset('t.startNs')+',t.streamId,'+output+' FROM TASK t NOT INDEXED JOIN COMPUTE_TASK_INFO i USING(globalTaskId)',
+    (id,conn,us,n,op,core,sh,dt,start,stream,out,ot,blocks)=>{
+      if(names.get(core)==='AI_CORE')hardware.blocks=Math.max(hardware.blocks||0,blocks||0);
+      const oid=[n,op,core,sh,dt,out,ot].join('/');
+      if(!ioIds.has(oid)){
+        ioIds.set(oid,io.length);
+        io.push({name:names.get(n),op:names.get(op),core:names.get(core),shape:names.get(sh),dtype:names.get(dt),outShape:names.get(out),outType:names.get(ot)});
+      }
       const key=[n,op,core,sh,dt].join('/');
       let v=variants.get(key);
       if(!v){
@@ -52,7 +63,7 @@ function analyzeProfiler(db){
         variants.set(key,v);
       }
       v.count++;addDuration(v,start,us);
-      const task={v,conn,id,start,stream,us};
+      const task={v,conn,id,start,stream,us,oid:ioIds.get(oid)};
       tasks.set(id,task);
       if(conn>=0&&conn!=null)byConnection.set(conn,true);
     });
@@ -81,9 +92,10 @@ function analyzeProfiler(db){
     host.sort((a,b)=>a.dur-b.dur);
   }
   const events=new Float64Array(4*tasks.size); // start µs, duration µs, source row index, stream
+  const ioIndex=new Uint32Array(tasks.size),counters={};
   let cursor=0;
   for(const t of tasks.values()){
-    t.pos=cursor;
+    t.pos=cursor;ioIndex[cursor/4]=t.oid;
     events[cursor++]=t.start;events[cursor++]=t.us;
     events[cursor++]=-1;events[cursor++]=t.stream;
   }
@@ -106,6 +118,12 @@ function analyzeProfiler(db){
     scan("SELECT globalTaskId,name,value FROM TASK_PMU_INFO WHERE typeof(value) IN ('integer','real')",(id,k,val)=>{
       const v=tasks.get(id)?.v,metric=names.get(k);
       if(!v||!metric||!Number.isFinite(val))return;
+      const key=metric.toLowerCase();
+      if(['flops','hbm_bytes','hbm_read_bytes','hbm_write_bytes'].includes(key)&&val>=0){
+        const idx=tasks.get(id).pos/4;
+        if(!counters[idx])counters[idx]={};
+        counters[idx][key]=val;
+      }
       v.m[metric]=(v.m[metric]||0)+val;
       v.samples[metric]=(v.samples[metric]||0)+1;
     });
@@ -181,12 +199,12 @@ function analyzeProfiler(db){
     for(const row of commStack)summarize(row);
     if(!matched)issues.push('没有可关联的 Python 源码帧，请检查 with_stack 采集和连接 ID');
   }else issues.push('数据库缺少 PyTorch 连接或调用链表');
-  return {pmu,opstack,matched,business,total:tasks.size,issues,host,epoch,events,commTasks,commStack,native};
+  return {hardware,io,ioIndex,counters,pmu,opstack,matched,business,total:tasks.size,issues,host,epoch,events,commTasks,commStack,native};
 }
 self.onmessage=async({data:{file,wasm}})=>{
   try{
     const SQL=await initSqlJs({wasmBinary:Uint8Array.from(atob(wasm),c=>c.charCodeAt(0))});
     const db=new SQL.Database(sqliteSource(file));
-    try{const result=analyzeProfiler(db);postMessage({result},[result.events.buffer]);}finally{db.close();}
+    try{const result=analyzeProfiler(db);postMessage({result},[result.events.buffer,result.ioIndex.buffer]);}finally{db.close();}
   }catch(e){postMessage({error:String(e.message||e)});}
 };

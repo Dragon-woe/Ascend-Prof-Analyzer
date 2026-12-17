@@ -24,20 +24,30 @@ function bgfx(){
 
 /* ---------- 启动 ---------- */
 $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
-$('#btn-add').onclick=()=>$('#file').click();
-$('#btn-dir').onclick=()=>$('#dir').click();
-$('#dir').onchange=async e=>{
-  const list=Array.from(e.target.files).map(f=>({file:f,path:f.webkitRelativePath||f.name}));
-  e.target.value='';
-  await ingestAll(list);
-};
+function openImportPicker(kind){
+  if(importing)return;
+  const chooser=$('#pick-import');
+  if(chooser.open)chooser.close();
+  const input=kind==='dir'?$('#dir'):$('#file');
+  if(kind==='dir'&&!('webkitdirectory' in input)){
+    toast('当前浏览器不支持文件夹选择，请拖入目录、选择压缩包，或使用 Edge / Chrome 打开。','err');
+    return;
+  }
+  input.click();
+}
+$('#btn-add').onclick=()=>openImportPicker('file');
+$('#btn-dir').onclick=()=>openImportPicker('dir');
+document.addEventListener('click',e=>{
+  const pick=e.target.closest('[data-pick]');
+  if(pick)openImportPicker(pick.dataset.pick);
+});
 $('#btn-demo').onclick=loadDemo;
 $('#btn-clear').onclick=()=>{resetState();renderAll();go('import');toast('已清空全部数据');};
 $('#btn-export').onclick=exportReport;
-$('#file').onchange=async e=>{
+$('#dir').onchange=$('#file').onchange=async e=>{
   const list=Array.from(e.target.files).map(f=>({file:f,path:f.webkitRelativePath||f.name}));
   e.target.value='';
-  await ingestAll(list);
+  if(list.length)await ingestAll(list);
 };
 window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>e.preventDefault());

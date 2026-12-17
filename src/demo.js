@@ -2,9 +2,13 @@
 function loadDemo(){
   resetState();
   const st=new OpStore(1<<16);
+  st.chip='ATLAS_350_425T_112G';
   let t=1e6;
   const add=(ty,d,core,shape,cat)=>{
-    st.push(t,d,0,ty,ty,core,'1',shape||'','',-1,-1,-1);
+    const args=shape.split(';'),dtype=args.map(()=>'BF16').join(';');
+    const out=/Matmul/i.test(ty)?args[0].split(',')[0]+','+args[1].split(',')[0]:args[0];
+    st.io[st.n]={outShape:out,outType:'BF16'};
+    st.push(t,d,0,ty,ty,core,'1',shape||'',dtype,-1,-1,-1);
     t+=d+(cat==='gap'?0:0.4);
   };
   const LAYERS=50,STEPS=3;
@@ -12,7 +16,7 @@ function loadDemo(){
     ['RmsNorm',120,'AI_VECTOR_CORE','1,4096,5120'],
     ['Transpose',60,'AI_VECTOR_CORE','4096,16,128;3'],
     ['RotaryPositionEmbedding',90,'AI_VECTOR_CORE','1,16,4096,128'],
-    ['FlashAttentionScore',48000,'MIX_AIC','1,16,4096,128;1,2,4096,128'],
+    ['FlashAttentionScore',48000,'MIX_AIC','1,16,4096,128;1,2,4096,128;1,2,4096,128'],
     ['Transpose',70,'AI_VECTOR_CORE','16,4096,128;3'],
     ['MatMulV3',2100,'AI_CORE','4096,2048;5120,2048'],
     ['hcom_alltoall_AicpuKernel',1400,'COMMUNICATION',''],
@@ -55,7 +59,7 @@ function loadDemo(){
     const op=st.get(i,'type'),core=st.get(i,'core'),shape=st.get(i,'shape');
     if(core==='COMMUNICATION'||core==='AI_CPU')continue;
     const key=JSON.stringify([op,core,shape]);
-    if(!groups.has(key))groups.set(key,{op,name:op,core,shape,dtype:'',values:[],totUs:0,maxUs:0});
+    if(!groups.has(key))groups.set(key,{op,name:op,core,shape,dtype:st.get(i,'dtype'),values:[],totUs:0,maxUs:0});
     const v=groups.get(key);
     v.values.push(st.d[i]);v.totUs+=st.d[i];
     if(st.d[i]>v.maxUs){v.maxUs=st.d[i];v.worst=st.t[i];}

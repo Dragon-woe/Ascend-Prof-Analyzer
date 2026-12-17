@@ -1,7 +1,7 @@
 /* =====================================================================
    PART 3 — 渲染：导航 / 导入 / 总览
    ===================================================================== */
-const TITLES={import:'导入 prof 数据',overview:'总览',structure:'模型结构推断',ops:'算子剖析',inspect:'PMU 原始指标与源码映射',
+const TITLES={import:'导入 prof 数据',overview:'总览',util:'MFU / MBU · 硬件利用率',structure:'模型结构推断',ops:'算子剖析',inspect:'PMU 原始指标与源码映射',
   comm:'通信分析',timeline:'时间轴',opt:'优化推演',gate:'A/B 可比性门禁'};
 function go(p){
   if(p!=='timeline')$('#tip').style.opacity=0;
@@ -66,12 +66,17 @@ function renderImport(){
   const fl=S.files.slice().sort((a,b)=>b.size-a.size);
   el.innerHTML=`
   <div id="drop">
-    <div class="ring"><span>⬆</span></div>
+    <button type="button" class="ring" aria-label="选择导入方式" aria-haspopup="dialog" aria-controls="pick-import"><span>⬆</span></button>
     <h2>导入昇腾性能数据</h2>
-    <p>首次使用可点「载入示例」体验 PMU 指标、源码定位和时间轴。<br>支持整个 <code>ASCEND_PROFILER_OUTPUT</code> 目录、多 rank 目录一起拖入<br>
+    <div class="pick-options">
+      <button class="btn primary" data-pick="dir">选择文件夹</button>
+      <button class="btn" data-pick="file">选择文件或压缩包</button>
+    </div>
+    <p>也可直接拖入文件、整个 <code>ASCEND_PROFILER_OUTPUT</code> 或多个 rank 目录<br>
        也支持 <code>.zip</code> / <code>.tar</code> / <code>.tar.gz</code>（只解需要的文件，不整包解压）<br>
        全部在浏览器本地解析，数据不出本机 · <b>每次导入会整体替换已载入的数据</b></p>
     <div class="filetypes">
+      <span><b>info.json.*</b> 芯片档位与核数</span>
       <span><b>ascend_pytorch_profiler_*.db</b> PMU / 源码</span>
       <span><b>kernel_details.csv</b> 逐算子明细</span>
       <span><b>op_summary*.csv</b> 逐算子明细</span>
@@ -105,7 +110,10 @@ function renderImport(){
       全部为静态识别，<b style="color:var(--am)">未实测</b>，入表前需 A/B 验证。</p></div>
   </div>`;
   const d=$('#drop');
-  d.onclick=()=>$('#file').click();
+  d.onclick=e=>{
+    if(importing||e.target.closest('[data-pick]'))return;
+    $('#pick-import').showModal();
+  };
   d.ondragover=e=>{e.preventDefault();d.classList.add('over');};
   d.ondragleave=()=>d.classList.remove('over');
   d.ondrop=async e=>{
@@ -222,6 +230,7 @@ function renderOverview(){
     ${kpi('暴露通信',fx(commExp/1e6,2),'s',`重叠率 ${pct(A.comm?A.comm.hiddenUs:0,commTot)}%`,'c3',commTot?commExp/commTot*100:0)}
     ${kpi('记录空档',fx(A.freeUs/1e6,2),'s',`占跨度 ${pct(A.freeUs,span)}%`,'c5',span?A.freeUs/span*100:0)}
   </div>
+  <div id="util-summary"></div>
   ${wallCard(A)}${phaseWindows(A)}${hostPanel(A)}${hotCard(A)}${gapCard(A)}
   <div class="grid g4" style="margin-top:14px">
     ${kpi('算子记录',fi(A.totalOps),'',`${A.types?A.types.length:0} 种算子类型`,'c4')}
@@ -273,6 +282,6 @@ function emptyBox(){
     <div style="margin-top:14px"><button class="btn primary" onclick="go('import')">前往导入</button></div></div></div>`;
 }
 function renderAll(){
-  renderChips();renderImport();renderOverview();renderStructure();renderOps();renderDiagnostics();renderComm();renderOpt();renderGate();
+  renderChips();renderImport();renderOverview();renderUtil();renderStructure();renderOps();renderDiagnostics();renderComm();renderOpt();renderGate();
   if(S.cur==='timeline')drawTimeline();
 }

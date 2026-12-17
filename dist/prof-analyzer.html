@@ -36,7 +36,7 @@ body::before{
 ::-webkit-scrollbar-thumb:hover{background:#2f4670}
 
 /* ============ 布局 ============ */
-#app{position:relative;z-index:1;display:grid;grid-template-columns:212px 1fr;height:100vh;min-width:1180px}
+#app{position:relative;z-index:1;display:grid;grid-template-columns:212px minmax(0,1fr);height:100vh;min-width:0}
 #side{
   background:linear-gradient(180deg,rgba(13,20,36,.92),rgba(8,12,22,.92));
   border-right:1px solid var(--line); display:flex; flex-direction:column; padding:16px 12px;
@@ -98,7 +98,8 @@ nav button.on .badge{background:rgba(34,211,238,.2);color:var(--cy)}
   .chips{order:9;flex:1 0 100%}
 }
 
-#main{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+#main{display:flex;flex-direction:column;height:100vh;overflow:hidden;min-width:0}
+@media(max-width:1180px){#topbar .chips{order:9;flex:1 0 100%}#topbar .chips:empty{display:none}}
 #topbar{
   display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line);
   background:rgba(10,15,28,.72);backdrop-filter:blur(8px);flex:none;flex-wrap:wrap;
@@ -202,7 +203,7 @@ td.name{font-family:var(--mono);color:var(--txt);max-width:340px;overflow:hidden
 #drop:hover,#drop.over{border-color:var(--cy);background:rgba(34,211,238,.05);box-shadow:var(--glow)}
 #drop.over{transform:scale(1.005)}
 #drop .ring{
-  width:74px;height:74px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;
+  cursor:pointer;background:transparent;width:74px;height:74px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;
   border:1px solid rgba(34,211,238,.4);position:relative;
 }
 #drop .ring::before,#drop .ring::after{
@@ -211,6 +212,13 @@ td.name{font-family:var(--mono);color:var(--txt);max-width:340px;overflow:hidden
 }
 #drop .ring::after{animation-delay:1.3s}
 @keyframes pulse{from{transform:scale(.85);opacity:.9}to{transform:scale(1.45);opacity:0}}
+#pick-import{margin:auto;padding:24px;border:1px solid var(--line2);border-radius:14px;background:var(--panel);color:var(--txt);text-align:center;max-width:94vw}
+#pick-import::backdrop{background:rgba(0,5,16,.72)}
+#pick-import h2{font-size:16px}
+#pick-import p{margin:14px 0;color:var(--txt2);font-size:12px}
+.pick-options{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.pick-options .btn{font-size:13px;padding:9px 17px}
+#drop .ring:focus-visible,.pick-options .btn:focus-visible,#pick-import .btn:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
 #drop .ring span{font-size:26px;color:var(--cy)}
 #drop h2{font-size:17px;font-weight:600;margin-bottom:8px}
 #drop p{color:var(--txt3);font-size:12px;line-height:1.9}
@@ -383,6 +391,67 @@ td .wall-bar{height:9px}
 #host-panel td.name{max-width:405px}
 .analysis h3{flex-wrap:wrap}
 @media(max-width:760px){.g4,.g3,.g2{grid-template-columns:1fr}}
+
+.util-summary{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;cursor:pointer;width:100%;color:var(--txt);font-size:12px;margin-top:14px;text-align:left}
+.util-summary:hover{border-color:var(--cy)}
+.util-summary small{color:var(--txt2);padding-left:5px}
+.util-summary b,.util-summary span:last-child{color:var(--cy)}
+.util-summary span:nth-child(3) b{color:var(--vi)}
+.util-tools{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.util-tools label{font-size:11.5px;color:var(--txt2);display:grid;gap:6px;min-width:0}
+.util-tools input,.util-tools select{font:12px var(--mono);padding:7px;border:1px solid var(--line2);border-radius:6px;color:var(--txt);background:var(--panel2);max-width:100%}
+.util-tools input{width:155px}
+#p-util summary{cursor:pointer;color:var(--cy);margin:12px 0;font-size:12px}
+#p-util .mini{font-size:12px;color:var(--txt2);margin-top:8px}
+#p-util .util-evidence{color:var(--am)}
+#p-util .analysis .tbl-wrap{max-height:520px}
+.util-track{display:inline-block;height:6px;width:72px;background:var(--line2);border-radius:5px;vertical-align:middle;margin-right:10px;overflow:hidden}
+.util-track i{display:block;height:100%}
+.util-active{background:#22d3ee0c}
+.util-active button{color:var(--cy);border-color:var(--cy)}
+#p-util .kpi .val{font-size:clamp(18px,1.65vw,28px)}
+
+.core-share{margin-bottom:14px}
+.core-series{display:flex;height:10px;gap:2px;border-radius:4px;overflow:hidden}
+.core-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:8px;margin:12px 0 8px}
+.core-buttons button,.calls-stats span{background:var(--panel2);border:1px solid var(--line);color:var(--txt2);border-radius:8px;padding:10px;font:11px var(--mono);text-align:left}
+.core-buttons button{cursor:pointer}
+.core-buttons button:hover{border-color:var(--cy)}
+.core-buttons button span,.core-buttons button small{display:block;font-size:11px}
+.core-buttons strong{display:inline-block;font-size:18px;margin:7px 6px 7px 0}
+.shape-link{all:unset;color:var(--cy);cursor:pointer}
+.shape-link:hover{text-decoration:underline}
+#shape-card{scroll-margin-top:12px}
+#shape-card #shape-query{width:235px}
+#shape-card .seg button{color:var(--txt2)}
+#shape-card .seg button.on{color:var(--cy)}
+#shape-card .mini,#shape-calls .mini,.core-share .mini{color:var(--txt2);margin:9px 0;font-size:11px}
+#shape-pages,#calls-pages{margin-left:auto;display:flex;align-items:center;gap:6px}
+.shape-wrap{margin-top:10px}
+.shape-wrap td{font-size:11px;padding:6px}
+.shape-wrap th{color:var(--txt2);text-transform:none;cursor:default}
+.shape-wrap td small{font-size:10px;display:block;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.shape-wrap .shape-cell{max-width:225px;text-align:left;overflow:hidden;text-overflow:ellipsis}
+#shape-card [data-shape-row]{cursor:pointer}
+#shape-card [data-shape-row] td:nth-child(9),#shape-calls tbody td:nth-child(5){color:var(--cy)}
+#shape-card [data-shape-row] td:nth-child(10),#shape-calls tbody td:nth-child(6){color:var(--vi)}
+#shape-card [data-shape-row] td:last-child{position:sticky;right:0;background:var(--panel)}
+#shape-calls{margin:auto;padding:20px;color:var(--txt);background:var(--panel);width:min(1150px,95vw);max-height:92vh;border:1px solid var(--line2);border-radius:14px}
+#shape-calls::backdrop{background:rgba(0,5,18,.78)}
+#shape-calls .calls-title{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.calls-title strong{font-size:15px;margin-right:auto}
+#shape-calls .calls-info{font:11px/1.6 var(--mono);color:var(--txt2);word-break:break-word;margin-top:10px}
+#shape-calls .calls-info b{color:var(--txt)}
+#shape-calls .calls-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin:12px 0}
+.calls-stats b{display:block;margin-top:4px;color:var(--txt);font-size:15px}
+.calls-stats span:nth-child(4) b{color:var(--am)}
+#shape-calls .slow-toggle{display:flex;align-items:center;gap:5px}
+#shape-calls .slow-toggle input{width:auto;accent-color:var(--cy)}
+#shape-calls .util-tools{align-items:center}
+#shape-calls .shape-wrap{max-height:42vh}
+#shape-calls .btn{padding:5px 9px}
+#shape-calls .name{max-width:235px}
+#shape-calls :disabled,#shape-card :disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -395,13 +464,14 @@ td .wall-bar{height:9px}
       <div class="logo"></div>
       <div>
         <h1>PROF<b>·X</b></h1>
-        <p>昇腾性能分析 · v1.0.0</p>
+        <p>昇腾性能分析 · v1.1.0</p>
       </div>
     </div>
     <nav id="nav">
       <button data-p="import" class="on"><span class="ic">◈</span>导入<span class="badge" id="b-files">0</span></button>
       <button data-p="overview"><span class="ic">◎</span>总览</button>
       <button data-p="structure"><span class="ic">❖</span>模型结构</button>
+      <button data-p="util"><span class="ic">◒</span>MFU / MBU</button>
       <button data-p="ops"><span class="ic">▤</span>算子剖析</button>
       <button data-p="inspect"><span class="ic">▥</span>PMU / 源码</button>
       <button data-p="comm"><span class="ic">⇄</span>通信<span class="badge" id="b-comm">—</span></button>
@@ -420,16 +490,17 @@ td .wall-bar{height:9px}
       <div class="ttl"><b id="pg-title">导入 prof 数据</b></div>
       <div class="chips" id="chips"></div>
       <button class="btn" id="btn-demo">载入示例</button>
-      <button class="btn" id="btn-add">导入数据</button>
+      <button class="btn" id="btn-add">导入文件</button>
       <button class="btn" id="btn-dir">导入文件夹</button>
       <button class="btn" id="btn-clear">清空</button>
       <button class="btn primary" id="btn-export">导出报告</button>
     </div>
-    <div id="demo-bar" hidden>当前显示的是<b>合成示例数据</b>，不是你的 prof。拖入文件或点「导入数据」后会被真实数据替换。</div>
+    <div id="demo-bar" hidden>当前显示的是<b>合成示例数据</b>，不是你的 prof。导入文件或文件夹后会显示解析结果。</div>
     <div id="view">
       <section class="page on" id="p-import"></section>
       <section class="page" id="p-overview"></section>
       <section class="page" id="p-structure"></section>
+      <section class="page" id="p-util"></section>
       <section class="page" id="p-ops"></section>
       <section class="page" id="p-inspect"></section>
       <section class="page" id="p-comm"></section>
@@ -443,6 +514,15 @@ td .wall-bar{height:9px}
 <div id="import-stage" role="status"></div>
 <div id="toast"></div>
 <div class="tip" id="tip"></div>
+<dialog id="pick-import" aria-labelledby="pick-heading">
+  <h2 id="pick-heading">选择导入方式</h2>
+  <div class="pick-options">
+    <button class="btn primary" data-pick="dir">选择文件夹</button>
+    <button class="btn" data-pick="file">选择文件或压缩包</button>
+  </div>
+  <p>文件夹会包含子目录。文件在本机解析。</p>
+  <form method="dialog"><button class="btn">取消</button></form>
+</dialog>
 <input type="file" id="file" multiple hidden>
 <input type="file" id="dir" webkitdirectory directory multiple hidden>
 
@@ -720,12 +800,23 @@ function analyzeProfiler(db){
     const biz=!/(^|\/)(site-packages|dist-packages|torch|torch_npu|mindiesd|python\d+\.\d+)\//i.test(path);
     frames.set(id,{value,biz});
   });
+  const hardware={},io=[],ioIds=new Map();
+  if(tables.has('NPU_INFO'))scan('SELECT id,name FROM NPU_INFO LIMIT 1',(id,name)=>Object.assign(hardware,{id,name}));
+  const columns=new Set();
+  scan("PRAGMA table_info(COMPUTE_TASK_INFO)",(_,name)=>columns.add(name.toLowerCase()));
+  const output=['outputShapes','outputDataTypes','blockNum'].map(k=>columns.has(k.toLowerCase())?'i.'+k:'NULL').join(',');
   let epoch=0;
   scan('SELECT CAST(min(startNs)/1000000000 AS INTEGER) FROM TASK',sec=>epoch=sec*1000000);
   const offset=col=>'('+col+' - '+epoch+'*1000)/1000.0';
   const variants=new Map(), tasks=new Map(), byConnection=new Map();
-  scan('SELECT t.globalTaskId,t.connectionId,(t.endNs-t.startNs)/1000.0,i.name,i.opType,i.taskType,i.inputShapes,i.inputDataTypes,'+offset('t.startNs')+',t.streamId FROM TASK t NOT INDEXED JOIN COMPUTE_TASK_INFO i USING(globalTaskId)',
-    (id,conn,us,n,op,core,sh,dt,start,stream)=>{
+  scan('SELECT t.globalTaskId,t.connectionId,(t.endNs-t.startNs)/1000.0,i.name,i.opType,i.taskType,i.inputShapes,i.inputDataTypes,'+offset('t.startNs')+',t.streamId,'+output+' FROM TASK t NOT INDEXED JOIN COMPUTE_TASK_INFO i USING(globalTaskId)',
+    (id,conn,us,n,op,core,sh,dt,start,stream,out,ot,blocks)=>{
+      if(names.get(core)==='AI_CORE')hardware.blocks=Math.max(hardware.blocks||0,blocks||0);
+      const oid=[n,op,core,sh,dt,out,ot].join('/');
+      if(!ioIds.has(oid)){
+        ioIds.set(oid,io.length);
+        io.push({name:names.get(n),op:names.get(op),core:names.get(core),shape:names.get(sh),dtype:names.get(dt),outShape:names.get(out),outType:names.get(ot)});
+      }
       const key=[n,op,core,sh,dt].join('/');
       let v=variants.get(key);
       if(!v){
@@ -735,7 +826,7 @@ function analyzeProfiler(db){
         variants.set(key,v);
       }
       v.count++;addDuration(v,start,us);
-      const task={v,conn,id,start,stream,us};
+      const task={v,conn,id,start,stream,us,oid:ioIds.get(oid)};
       tasks.set(id,task);
       if(conn>=0&&conn!=null)byConnection.set(conn,true);
     });
@@ -764,9 +855,10 @@ function analyzeProfiler(db){
     host.sort((a,b)=>a.dur-b.dur);
   }
   const events=new Float64Array(4*tasks.size); // start µs, duration µs, source row index, stream
+  const ioIndex=new Uint32Array(tasks.size),counters={};
   let cursor=0;
   for(const t of tasks.values()){
-    t.pos=cursor;
+    t.pos=cursor;ioIndex[cursor/4]=t.oid;
     events[cursor++]=t.start;events[cursor++]=t.us;
     events[cursor++]=-1;events[cursor++]=t.stream;
   }
@@ -789,6 +881,12 @@ function analyzeProfiler(db){
     scan("SELECT globalTaskId,name,value FROM TASK_PMU_INFO WHERE typeof(value) IN ('integer','real')",(id,k,val)=>{
       const v=tasks.get(id)?.v,metric=names.get(k);
       if(!v||!metric||!Number.isFinite(val))return;
+      const key=metric.toLowerCase();
+      if(['flops','hbm_bytes','hbm_read_bytes','hbm_write_bytes'].includes(key)&&val>=0){
+        const idx=tasks.get(id).pos/4;
+        if(!counters[idx])counters[idx]={};
+        counters[idx][key]=val;
+      }
       v.m[metric]=(v.m[metric]||0)+val;
       v.samples[metric]=(v.samples[metric]||0)+1;
     });
@@ -864,13 +962,13 @@ function analyzeProfiler(db){
     for(const row of commStack)summarize(row);
     if(!matched)issues.push('没有可关联的 Python 源码帧，请检查 with_stack 采集和连接 ID');
   }else issues.push('数据库缺少 PyTorch 连接或调用链表');
-  return {pmu,opstack,matched,business,total:tasks.size,issues,host,epoch,events,commTasks,commStack,native};
+  return {hardware,io,ioIndex,counters,pmu,opstack,matched,business,total:tasks.size,issues,host,epoch,events,commTasks,commStack,native};
 }
 self.onmessage=async({data:{file,wasm}})=>{
   try{
     const SQL=await initSqlJs({wasmBinary:Uint8Array.from(atob(wasm),c=>c.charCodeAt(0))});
     const db=new SQL.Database(sqliteSource(file));
-    try{const result=analyzeProfiler(db);postMessage({result},[result.events.buffer]);}finally{db.close();}
+    try{const result=analyzeProfiler(db);postMessage({result},[result.events.buffer,result.ioIndex.buffer]);}finally{db.close();}
   }catch(e){postMessage({error:String(e.message||e)});}
 };
 </script>
@@ -943,7 +1041,7 @@ class OpStore{
     this.type=new Int32Array(cap);this.name=new Int32Array(cap);this.core=new Int32Array(cap);
     this.stream=new Int32Array(cap);this.shape=new Int32Array(cap);this.dtype=new Int32Array(cap);
     this.cube=new Float32Array(cap);this.mac=new Float32Array(cap);this.mte2=new Float32Array(cap);
-    this.str=[];this.map=new Map();
+    this.io=[];this.str=[];this.map=new Map();
   }
   sid(s){let i=this.map.get(s);if(i===undefined){i=this.str.length;this.str.push(s);this.map.set(s,i);}return i;}
   grow(){
@@ -968,7 +1066,7 @@ const S={
   files:[],          // {name,path,size,kind,rows}
   details:[],        // {name,rank,store}
   opstat:[],apistat:[],commstat:[],step:null,
-  commFiles:[],stepFiles:[],
+  commFiles:[],stepFiles:[],devices:[],
   trace:null,        // {comm:[],host:[]}
   stack:null,        // 带栈解析：{frames:[{file,line,fn,mod}],mods:[...],source}
   db:null,databases:[],dbErrors:[],
@@ -981,6 +1079,253 @@ const S={
 /* mindie-profiler 方法论开关（纯前端分析，不改任何耗时/收益口径） */
 let variantDim='ty+core+shape+dtype';   // variant 聚合维度
 let phaseShow='step';                    // phases 展示粒度
+
+// Peak rates per logical device. Use msmodeling tensor_cast/device.py mma_ops
+// and memory_bandwidth_bytes_ps, without efficiency or interconnect factors.
+const DEVICE_PROFILES = (()=>{
+  const rows=[];
+  function add(id,label,tib,fp16,bf16,hf32,int8,fp8=0,fp4=0){
+    rows.push({id,label,tib,peaks:{FP16:fp16,BF16:bf16,HF32:hf32,INT8:int8,FP8:fp8,FP4:fp4}});
+  }
+  const chip425=[378,378,189,756,756,1512],chip486=[432,432,216,865,865,1730];
+  add('ATLAS_350_425T_112G','950PR · Atlas 350 · 112G',1.4,...chip425);
+  add('ATLAS_350_425T_84G','950PR · Atlas 350 · 84G',1.4,...chip425);
+  add('ATLAS_850_486T_112G','950PR · Atlas 850 · 112G',1.4,...chip486);
+  add('ATLAS_850_486T_128G','950PR · Atlas 850 · 128G',1.6,...chip486);
+  add('ATLAS_850E_425T_96G','950DT · Atlas 850E · 425T · 96G',4,...chip425);
+  add('ATLAS_850E_486T_96G','950DT · Atlas 850E · 486T · 96G',4,...chip486);
+  add('ATLAS_950_486T_128G','Atlas 950 · 486T · 128G',1.6,...chip486);
+  add('ATLAS_950_486T_96G','Atlas 950 · 486T · 96G',4,...chip486);
+  add('ATLAS_950_486T_144G','Atlas 950 · 486T · 144G',4,...chip486);
+  const high=[376,353.9,99.5,752],low=[280,245.8,75,560];
+  add('ATLAS_800_A2_376T_64G','910B · Atlas A2 · 376T · 64G',1.6,...high);
+  add('ATLAS_800_A2_313T_64G','910B · Atlas A2 · 313T · 64G',1.6,313,294.9,83,626);
+  add('ATLAS_800_A2_280T_64G','910B · Atlas A2 · 280T · 64G',1.6,...low);
+  add('ATLAS_800_A2_280T_32G_PCIE','910B · Atlas A2 · 280T · 32G',.8,...low);
+  add('ATLAS_800_A3_752T_128G_DIE','910C · Atlas A3 · 752T · 单 Die',1.6,...high);
+  add('ATLAS_800_A3_560T_128G_DIE','910C · Atlas A3 · 560T · 单 Die',1.6,...low);
+  // Supplementary reference used by the comparison model, outside the Atlas registry.
+  add('H20_96G_HYPOTHESIS','H20 · 96G · 仿真假设',4,148,148,44,0);
+  return rows;
+})();
+const DEVICE_INFO_FILE=/^(?:info\.json(?:\.\d+)?|profiler_info(?:_\d+)?\.json|device_info\.json)$/i;
+function readDeviceInfo(obj,path){
+  const list=obj.DeviceInfo||obj.deviceInfo||[obj];
+  const entries=Array.isArray(list)?list:[list];
+  return entries.filter(Boolean).map(x=>({
+    path,id:x.id??x.device_id,cores:Number(x.ai_core_num)||0,vectors:Number(x.aiv_num)||0,
+    name:String(x.soc_version||x.socVersion||x.chip_name||x.chipName||x.deviceName||x.device_name||x.npu_name||obj.soc_version||obj.socVersion||'').slice(0,100),
+    mhz:Number(x.aic_frequency)||0,flops:obj.config?.common_config?.with_flops
+  })).filter(x=>x.name||x.cores||x.flops!==undefined);
+}
+function deviceChoice(name,cores,blocks=0){
+  const n=String(name||'').toUpperCase().replace(/[\s-]/g,'').replace('280T_64G_PCIE','280T_64G');
+  const exact=DEVICE_PROFILES.find(p=>p.id===n.replace(/_(ROCE|FM16)$/,''));
+  const pick=(id,reason)=>({id,reason});
+  if(exact)return pick(exact.id,'元数据与 msmodeling 档位一致');
+  if(/^(NVIDIA_?)?H20(?!\d)/.test(n))return pick('H20_96G_HYPOTHESIS','仿真参考值，请核对实际峰值');
+  if(/ATLAS_?350/.test(n))return pick('ATLAS_350_425T_112G','按 Atlas 350 参考档');
+  if(/950|ATLAS_?850/.test(n)){
+    const small=cores===28||(!cores&&blocks===28);
+    if(cores&&![28,32].includes(cores))return pick('','核数未匹配已收录的档位，请手选或填写峰值');
+    const dt=/950DT|850E/.test(n);
+    const id=dt?(small?'ATLAS_850E_425T_96G':'ATLAS_850E_486T_96G'):
+      (small?'ATLAS_350_425T_112G':'ATLAS_850_486T_112G');
+    return pick(id,(!cores&&blocks===28?'AI_CORE 最大 Block Num 为 28，仅作参考。':'')+
+      (!/950PR|950DT|850E/.test(n)?'未区分 PR / DT，暂按 PR。':'')+'档位与带宽为推定，可切换');
+  }
+  if(/910C|910_?93|800_?A3/.test(n))return pick(cores===20?'ATLAS_800_A3_560T_128G_DIE':'ATLAS_800_A3_752T_128G_DIE','按 A3 单 Die 推定，请核对逻辑设备');
+  if(/910B|800_?A2/.test(n))return pick(n.includes('910B4')?'ATLAS_800_A2_280T_32G_PCIE':cores===20?'ATLAS_800_A2_313T_64G':'ATLAS_800_A2_376T_64G','按 A2 参考档推定，请核对版本');
+  return pick('','缺少可识别的设备型号，选择设备档位或填写峰值');
+}
+function identifyDevice(detail,meta){
+  const db=detail.db,st=detail.store,hw=db?.hardware||{};
+  const root=p=>String(p).replace(/\\/g,'/').replace(/\/(?:ASCEND_PROFILER_OUTPUT|PROF_[^/]+)\/.*$|\/(?:profiler_info(?:_\d+)?|device_info)\.json$/i,'');
+  const scope=meta.filter(m=>root(detail.path)===root(m.path)||(!detail.path.includes('/')&&!m.path.includes('/')));
+  const id=st.deviceId??hw.id;
+  const found=scope.filter(m=>m.id==null||id==null||String(m.id)===String(id));
+  const item=found.find(m=>m.cores)||{};
+  const names=[hw.name,st.chip,...found.map(x=>x.name)].filter(Boolean);
+  const name=names.find(x=>/ATLAS_|950(PR|DT)/i.test(x))||names[0]||'';
+  const cores=item.cores||0;
+  const facts=[hw.name?'NPU_INFO · '+hw.name:'',name!==hw.name?name:'',
+    cores?cores+' Cube':'',item.vectors?item.vectors+' Vector':'',item.mhz?item.mhz+' MHz':'',
+    found.some(x=>x.flops===false)?'with_flops=false':''].filter(Boolean);
+  return {...deviceChoice(name,cores,hw.blocks||st.maxBlocks),facts:facts.join(' · ')};
+}
+
+// FLOP-equivalent work in operations (multiply-add = 2). Never infer bytes
+// from a pipeline busy ratio, or assign a dense cost to unknown sparsity.
+function dimsList(s){
+  return String(s||'').replace(/["'\[\]()]/g,'').split(';').map(t=>{
+    if(!t.trim())return undefined;
+    const a=t.trim().split(',').map(Number);
+    return a.every(n=>Number.isSafeInteger(n)&&n>0)?a:null;
+  });
+}
+function dtypeList(s){
+  return String(s||'').replace(/["'\s]/g,'').toUpperCase().split(';').map(x=>x.replace(/^DT_/,''));
+}
+function dtypeSize(t){
+  if(/^(BF16|BFLOAT16|HALF|FP16|FLOAT16|U?INT16)$/.test(t))return 2;
+  if(/^(FLOAT|FLOAT32|FP32|U?INT32|HF32|TF32)$/.test(t))return 4;
+  if(/^(DOUBLE|FLOAT64|U?INT64|COMPLEX64)$/.test(t))return 8;
+  if(/^(BOOL|U?INT8|HIF8|FP8|FLOAT8.*)$/.test(t))return 1;
+  if(/^(U?INT4|FP4|FLOAT4.*)$/.test(t))return .5;
+  return 0;
+}
+function cubeType(t){
+  if(/^(FLOAT8|FP8|HIF8)/.test(t))return 'FP8';
+  if(/^(FP4|FLOAT4)/.test(t))return 'FP4';
+  if(/^U?INT8$/.test(t))return 'INT8';
+  if(/^(BF16|BFLOAT16)$/.test(t))return 'BF16';
+  if(/^(FLOAT16|HALF|FP16)$/.test(t))return 'FP16';
+  if(/^(FLOAT|FLOAT32|FP32|HF32|TF32)$/.test(t))return 'HF32';
+  return '';
+}
+const elements=arr=>arr?.reduce((a,b)=>a*b,1)||0;
+function tensorBytes(shapes,types){
+  let bytes=0;
+  for(let j=0;j<Math.max(shapes.length,types.length);j++){
+    const t=types[j],s=shapes[j];
+    if(s===undefined&&shapes.length>1)continue;
+    if(!s||!dtypeSize(t))return null;
+    bytes+=Math.ceil(elements(s)*dtypeSize(t));
+  }
+  return bytes>0&&Number.isSafeInteger(bytes)?bytes:null;
+}
+function inferTask(op,shape,dtype,outShape,outType,sparse=0){
+  const inputs=dimsList(shape),outputs=dimsList(outShape),types=dtypeList(dtype);
+  const [a,b,v]=inputs,c=outputs[0],precision=cubeType(types[0]);
+  // Elementwise views may expose a backing allocation larger than the result.
+  // Count at most one element per output for each operand. Slice reads its selected region.
+  const ioInputs=inputs.slice();
+  if(c&&/^(Add|Sub|Mul|RealDiv|Div|Cast|Exp|Sin|Cos|Sqrt|Square|Muls|Greater|LogicalOr|GreaterEqual|NanToNum|Slice|AsStrided|ViewCopy)$/i.test(op)){
+    const limited=/^(Slice|AsStrided|ViewCopy)$/i.test(op)?1:ioInputs.length;
+    for(let i=0;i<limited;i++)if(elements(ioInputs[i])>elements(c))ioInputs[i]=c;
+  }
+  const read=tensorBytes(ioInputs,types),write=tensorBytes(outputs,dtypeList(outType));
+  const bytes=read!=null&&write!=null?read+write:null;
+  let work=0,method='未计入';
+  if(/matmul|gemm|^bmm/i.test(op)&&a?.length>=2&&b?.length>=2){
+    // Resolve transposed operands using the output. Packed NZ weights can
+    // occupy four dimensions, so take N from the result, not the last tile.
+    const m=c?.at(-2)??a.at(-2),n=c?.at(-1);
+    const k=a.at(-2)===m?a.at(-1):a.at(-1)===m?a.at(-2):0;
+    const valid=(b.at(-2)===k&&b.at(-1)===n)||(b.at(-1)===k&&b.at(-2)===n);
+    if(k&&n&&(valid||(b.length===4&&a.length===2&&elements(b)===k*n))){
+      work=2*elements(c)*k;method='GEMM';
+    }else if(!c&&a.length===2&&b.length===2&&a[1]===b[0]){
+      work=2*a[0]*a[1]*b[1];method='GEMM · 默认 NN';
+    }
+  }else if(/attention/i.test(op)&&a?.length===4&&b?.length===4&&v?.length===4){
+    const density=/sparse/i.test(op)?sparse:1;
+    if(a[0]===b[0]&&a[3]===b[3]&&b[2]===v[2]&&a[1]%b[1]===0&&density>0){
+      work=2*a[0]*a[1]*a[2]*b[2]*(a[3]+v[3])*density;
+      method=density===1?'Attention · BNSD':'稀疏 Attention';
+    }else if(!density)method='缺稀疏保留率';
+  }else if(/^FlashAttentionScore$/i.test(op)&&a?.length===3&&b?.length===3&&v?.length===3&&
+           a[0]===b[0]&&b[0]===v[0]&&a[2]===b[2]&&elements(inputs[8])===1&&elements(inputs[9])===1){
+    work=2*a[0]*a[1]*b[0]*(a[2]+v[2]);method='Attention · 单序列 TND';
+  }else if(/^conv[23]d/i.test(op)&&a&&b&&c&&a.length===b.length&&b.length===c.length&&b[0]===c[1]){
+    work=2*elements(c)*elements(b.slice(1));method='卷积 · OI…';
+  }
+  return {work:Number.isSafeInteger(Math.round(work))&&work>0?work:null,precision,method,bytes};
+}
+const positive=n=>Number.isFinite(+n)&&+n>0?+n:null;
+function utilOptions(det,metadata){
+  const device=identifyDevice(det,metadata);
+  return {device,id:device.id,unit:'binary',duration:'span',precision:'mixed',sparse:'',model:'',traffic:'',seconds:'',peaks:{},bandwidth:''};
+}
+function utilTask(st,i,cache,sparse){
+  const extra=st.io?.[i]||{};
+  const key=[st.type[i],st.shape[i],st.dtype[i],extra.outShape,extra.outType].join('|');
+  if(!cache.has(key))cache.set(key,inferTask(st.get(i,'type'),st.get(i,'shape'),st.get(i,'dtype'),extra.outShape,extra.outType,sparse));
+  return cache.get(key);
+}
+function utilizationGroup(op,precision,method){
+  return {op,precision,method,n:0,us:0,work:0,ideal:0,logical:0,logicalN:0,measured:0,measuredN:0};
+}
+function addUtilTask(r,duration,ops,ideal,logical,measured){
+  r.n++;r.us+=duration;
+  if(ops)r.work+=ops;
+  r.ideal+=ideal;
+  if(logical!=null){r.logical+=logical;r.logicalN++;}
+  if(measured!=null){r.measured+=measured;r.measuredN++;}
+}
+function computeUtil(A,opt,detail=false){
+  const st=A.store,profile=DEVICE_PROFILES.find(d=>d.id===opt.id);
+  const peaks={...profile?.peaks};
+  for(const [k,v] of Object.entries(opt.peaks))if(v!=='')peaks[k]=positive(v);
+  const bw=positive(opt.bandwidth)||((profile?.tib||0)*(opt.unit==='binary'?2**40:1e12)/1e9);
+  const phase=A.wall?.phases?.[Number(opt.duration)];
+  const windowUs=phase?phase.d:opt.duration==='busy'?A.busyUs:opt.duration==='custom'?positive(opt.seconds)*1e6:A.spanUs;
+  const seconds=windowUs/1e6;
+  const groups=new Map(),variants=new Map(),cores=new Map();
+  let total=0,us=0,work=0,ideal=0,measured=0,measuredN=0,logical=0,logicalN=0,logicalUs=0,coveredUs=0,workN=0,unsupported=0;
+  const sparse=positive(opt.sparse)<=100?Number(opt.sparse)/100:0;
+  if(A.workCache?.sparse!==sparse)A.workCache={sparse,values:new Map()};
+  const cache=A.workCache.values;
+  for(const i of A.compIdx){
+    if(phase&&(st.t[i]<phase.s||st.t[i]>=phase.e))continue;
+    const op=st.get(i,'type'),extra=st.io?.[i]||{};
+    const est=utilTask(st,i,cache,sparse),ops=positive(extra.flops)||est.work;
+    const precision=opt.precision==='mixed'?est.precision:opt.precision;
+    const peak=peaks[precision],duration=st.d[i];
+    total++;us+=duration;
+    const measuredBytes=Number.isFinite(extra.hbm)&&extra.hbm>=0?extra.hbm:null;
+    const method=positive(extra.flops)?'采集 FLOPs':est.method;
+    const id=[op,precision,method,est.bytes!=null].join('|');
+    let r=groups.get(id);
+    if(!r){
+      r=utilizationGroup(op,precision,method);
+      groups.set(id,r);
+    }
+    const t=ops&&peak>0?ops/1e12/peak:0;
+    if(t){ideal+=t;work+=ops;coveredUs+=duration;workN++;}
+    else if(ops)unsupported++;
+    if(est.bytes!=null){logical+=est.bytes;logicalN++;logicalUs+=duration;}
+    if(measuredBytes!=null){measured+=measuredBytes;measuredN++;}
+    addUtilTask(r,duration,ops,t,est.bytes,measuredBytes);
+    if(detail){
+      const core=st.get(i,'core')||'未知';
+      if(!cores.has(core))cores.set(core,{core,n:0,us:0});
+      const c=cores.get(core);c.n++;c.us+=duration;
+      // Keep the actual input types separate even when a common peak is selected.
+      const key=JSON.stringify([st.type[i],st.name[i],st.core[i],st.shape[i],st.dtype[i],extra.outShape,extra.outType]);
+      let v=variants.get(key);
+      if(!v){
+        v={...utilizationGroup(op,precision,method),key,index:variants.size,core,
+          name:st.get(i,'name'),shape:st.get(i,'shape'),dtype:st.get(i,'dtype'),
+          outShape:extra.outShape||'',outType:extra.outType||'',indices:[],withOps:0};
+        variants.set(key,v);
+      }
+      if(method!==v.method)v.method='多种计算口径';
+      if(ops)v.withOps++;
+      v.indices.push(i);
+      addUtilTask(v,duration,ops,t,est.bytes,measuredBytes);
+    }
+  }
+  const manualWork=positive(opt.model),manualTraffic=positive(opt.traffic);
+  const full=total>0&&measuredN===total;
+  const measuredMode=full&&!manualTraffic;
+  const bytes=manualTraffic?manualTraffic*1e9:full?measured:logicalN?logical:null;
+  const ref=opt.precision==='mixed'?'BF16':opt.precision;
+  const idealSec=manualWork?(peaks[ref]?manualWork/peaks[ref]:null):workN?ideal:null;
+  const mfu=seconds>0&&idealSec!=null?100*idealSec/seconds:null;
+  const mbu=seconds>0&&bytes!=null&&bw>0?100*bytes/1e9/bw/seconds:null;
+  const rows=[...groups.values()].sort((a,b)=>b.us-a.us);
+  const shapes=[...variants.values()];
+  for(const v of shapes){
+    const d=v.indices.map(i=>st.d[i]).sort((a,b)=>a-b);
+    v.min=d[0];v.avg=v.us/v.n;v.max=d[v.n-1];
+    v.p50=d[Math.ceil(v.n*.5)-1];v.p95=d[Math.ceil(v.n*.95)-1];
+  }
+  return {shapes,cores:[...cores.values()],profile,peaks,bw,ref,seconds,mfu,mbu,total,us,work,idealSec,bytes,rows,measuredN,logicalN,workN,
+    unsupported,manualWork,manualTraffic,full,measuredMode,coveredUs,logicalUs,
+    mLabel:manualWork?'模型计算量 · 手填':'等效估算 · 已覆盖任务',
+    bLabel:manualTraffic?'手填流量':full?'任务 HBM 字节':'逻辑 I/O 估算'};
+}
 
 /* ---------- 带栈 prof：从 torch.python_tracer_hash 还原真实 Python 模块名 ----------
    msprof 的 with_stack=True 会把调用栈帧写到 FRAMEWORK/torch.python_tracer_hash，
@@ -1083,13 +1428,19 @@ function kindOf(name,header){
 }
 const DB_RE=/^ascend_pytorch_profiler(?:_[\w-]+)?\.db$/i;
 const entryLimit=name=>DB_RE.test(baseName(name))?2**31-1:MAX_ENTRY_BYTES;
+function taskIO(db,i){
+  const io=db.io?.[db.ioIndex?.[i]],m=db.counters?.[i];
+  if(!m)return io;
+  return {...io,flops:m.flops,hbm:m.hbm_bytes??(m.hbm_read_bytes+m.hbm_write_bytes)};
+}
 function databaseDetail(db){
   const st=new OpStore(db.total+db.commTasks.length);
   st.epoch=db.epoch;
   const metrics=new Map(db.pmu.map(v=>[variantKey(v),v.m]));
   for(let i=0;i<db.events.length;i+=4){
-    const [s,d,k,stream]=db.events.subarray(i,i+4),r=db.opstack[k];
+    const [s,d,k,stream]=db.events.subarray(i,i+4),r=db.opstack[k]||taskIO(db,i/4);
     if(!r)continue;
+    st.io[st.n]=taskIO(db,i/4);
     const m=metrics.get(variantKey(r));
     st.push(s,d,0,r.op,r.name,r.core,String(stream),r.shape,r.dtype,-1,m?.aic_mac_ratio??-1,m?.aic_mte2_ratio??-1);
   }
@@ -1107,12 +1458,14 @@ function selectAuxiliary(){
     for(const key of ['comp','cno','ovl','comm','free','stage','bub','prep'])S.step[key]=sum(used.map(x=>x[key]));
   }
   S.primary.hccl=select(S.commFiles)?.items;
-  const db=select(S.databases),st=S.primary.store;
+  const db=S.primary.fromDb?S.databases.find(d=>d.path===S.primary.path):select(S.databases),st=S.primary.store;
   if(!db)return;
   const shift=db.epoch-st.epoch;
   const at=new Map();
   const key=(s,name)=>Math.round(s*1000)+'|'+name;
   for(let i=0;i<db.events.length;i+=4){
+    const io=taskIO(db,i/4);
+    if(io)at.set('io'+key(db.events[i]+shift,io.name),io);
     const row=db.opstack[db.events[i+2]];
     if(row)at.set(key(db.events[i]+shift,row.name),row);
   }
@@ -1120,10 +1473,14 @@ function selectAuxiliary(){
   st.sources=new Array(st.n);
   let hits=0;
   for(let i=0;i<st.n;i++){
-    const row=at.get(key(st.t[i],st.get(i,'name')));
+    const k=key(st.t[i],st.get(i,'name')),row=at.get(k),io=at.get('io'+k);
+    if(io && !S.primary.fromDb){
+      const prev=st.io[i];
+      st.io[i]=prev?{...io,flops:positive(prev.flops)||io.flops,hbm:Number.isFinite(prev.hbm)?prev.hbm:io.hbm}:io;
+    }
     if(row){st.sources[i]=row;hits++;}
   }
-  if(hits||S.primary.fromDb){S.primary.db=db;st.shift=shift;}
+  if(hits||S.primary.fromDb||st.io.some(x=>x?.name)){S.primary.db=db;st.shift=shift;}
 }
 let importing=false;
 function importStage(text){
@@ -1150,7 +1507,7 @@ async function ingestAll(list){
   if(importing){toast('请等待本次解析完成');return;}
   importing=true;
   BIG_SKIPPED.length=0;
-  const controls=$$('#btn-add,#btn-dir,#btn-demo,#btn-clear,#btn-export');
+  const controls=$$('#btn-add,#btn-dir,#btn-demo,#btn-clear,#btn-export,[data-pick],#drop .ring');
   controls.forEach(b=>b.disabled=true);
   importStage('正在检查文件…');
   try{await importProfile(list);}
@@ -1201,6 +1558,10 @@ async function ingestCSV(file,path){
         dtype:find('Input Data Types'),cube:find('cube_utilization(%)'),mac:find('aic_mac_ratio'),
         m2a:find('aic_mte2_ratio'),m2v:find('aiv_mte2_ratio')};
       if(ix.d<0||ix.type<0){kind='skip';return;}
+      const exact=(...names)=>header.findIndex(h=>names.includes(hn(h)));
+      const io={out:exact('output shapes','outputshapes'),ot:exact('output data types','outputdatatypes'),flops:exact('flops','flops(op)'),
+        hbm:exact('hbm_bytes','hbm bytes'),read:exact('hbm_read_bytes','hbm read bytes'),write:exact('hbm_write_bytes','hbm write bytes'),
+        chip:exact('soc version','soc_version','chip name','chip_name','device name'),blocks:exact('block num'),device:exact('device_id','device id')};
       const st=new OpStore();
       const m=/rank[_-]?(\d+)/i.exec(path||file.name);
       const rec={name:file.name,path:path||file.name,rank:m?+m[1]:null,store:st};
@@ -1215,6 +1576,10 @@ async function ingestCSV(file,path){
         const t=dot>0&&/^\d+\.\d+$/.test(raw)?(Number(raw.slice(0,dot))-st.epoch)+Number(raw.slice(dot)):val-st.epoch;
         const cu=ix.cube>=0?num(r[ix.cube]):NaN,mc=ix.mac>=0?num(r[ix.mac]):NaN;
         const m2=ix.m2a>=0?num(r[ix.m2a]):(ix.m2v>=0?num(r[ix.m2v]):NaN);
+        if(!st.n){st.chip=r[io.chip];st.deviceId=r[io.device];}
+        if(r[ix.core]==='AI_CORE')st.maxBlocks=Math.max(st.maxBlocks||0,num0(r[io.blocks]));
+        const hbm=num(r[io.hbm]),read=num(r[io.read]),write=num(r[io.write]);
+        st.io[st.n]={outShape:r[io.out],outType:r[io.ot],flops:num(r[io.flops]),hbm:hbm>=0?hbm:read>=0&&write>=0?read+write:null};
         st.push(t,d,ix.w>=0?num0(r[ix.w]):0,
           (r[ix.type]||'').trim(),(ix.name>=0?r[ix.name]||'':'').trim(),
           (ix.core>=0?r[ix.core]||'':'').trim(),(ix.stream>=0?r[ix.stream]||'':'').trim(),
@@ -1279,6 +1644,10 @@ async function ingestCSV(file,path){
 async function ingestJSON(file,path){
   const txt=await file.text();
   let d;try{d=JSON.parse(txt);}catch(e){return {kind:'skip',rows:0,err:'JSON 解析失败'};}
+  if(DEVICE_INFO_FILE.test(file.name)){
+    const meta=readDeviceInfo(d,path);S.devices.push(...meta);
+    return {kind:'device',rows:meta.length};
+  }
   if(/^communication\.json$/i.test(file.name)){
     const items=[];
     for(const section of [d,...Object.values(d)]){
@@ -1324,7 +1693,7 @@ const baseName=p=>String(p||'').split(/[\\/]/).pop();
 /* 只取需要的条目，避免把整个包解进内存 */
 const wantEntry=p=>{
   const b=baseName(p);
-  if(!b||b.startsWith('._')||(!DB_RE.test(b)&&!RELEVANT.test(b)))return false;
+  if(!b||b.startsWith('._')||(!DB_RE.test(b)&&!DEVICE_INFO_FILE.test(b)&&!RELEVANT.test(b)))return false;
   /* 二进制栈映射表页面并不解析（可读帧只在 python_tracer_hash），大包里可达 100MB+，直接跳过省内存 */
   return !/python_tracer_func|op_range|op_mark/i.test(b);
 };
@@ -1517,23 +1886,23 @@ async function filesFromDataTransfer(dt){
   const out=[];
   const items=Array.from(dt.items||[]).map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
   if(!items.length)return Array.from(dt.files||[]).map(f=>({file:f,path:f.name}));
-  const walk=async(entry,depth)=>{
-    if(depth>7||out.length>1500)return;
+  const walk=async entry=>{
     if(entry.isFile){
+      if(!wantEntry(entry.name)&&!ARCHIVE_RE.test(entry.name)&&!UNSUPPORTED_RE.test(entry.name))return;
       const f=await new Promise(r=>entry.file(r,()=>r(null)));
       if(f)out.push({file:f,path:entry.fullPath||f.name});
     }else if(entry.isDirectory){
       const rd=entry.createReader();let batch;
-      do{batch=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const e of batch)await walk(e,depth+1);}while(batch.length&&out.length<1500);
+      do{batch=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const e of batch)await walk(e);}while(batch.length);
     }
   };
-  for(const it of items)await walk(it,0);
+  for(const it of items)await walk(it);
   return out;
 }
 
 /* 每次导入都整体替换旧数据（含示例），避免新旧混杂导致主 rank 选错 */
 function resetState(){
-  S.files=[];S.details=[];S.opstat=[];S.apistat=[];S.commstat=[];S.step=null;S.trace=null;S.commFiles=[];S.stepFiles=[];
+  S.files=[];S.details=[];S.opstat=[];S.apistat=[];S.commstat=[];S.step=null;S.trace=null;S.commFiles=[];S.stepFiles=[];S.devices=[];
   TL.cache=null;TL.zoom=1;TL.off=0;TL.highlight=null;TL.mx=null;TL.my=null;
   S.primary=null;S.A=null;S.stack=null;S.pmu=[];S.opstack=[];S.databases=[];S.db=null;S.dbErrors=[];
 }
@@ -1571,7 +1940,7 @@ async function importProfile(list){
     return;
   }
   const backup={files:S.files,details:S.details,opstat:S.opstat,apistat:S.apistat,
-    commstat:S.commstat,step:S.step,trace:S.trace,commFiles:S.commFiles,stepFiles:S.stepFiles,primary:S.primary,A:S.A,stack:S.stack,
+    commstat:S.commstat,step:S.step,trace:S.trace,commFiles:S.commFiles,stepFiles:S.stepFiles,devices:S.devices,primary:S.primary,A:S.A,stack:S.stack,
     pmu:S.pmu,opstack:S.opstack,db:S.db,databases:S.databases,dbErrors:S.dbErrors};
   resetState();
   picked.sort((a,b)=>b.file.size-a.file.size);
@@ -1588,7 +1957,7 @@ async function importProfile(list){
         /* 带栈文件：tracer_hash 取可读帧；其余标志文件登记为 stack 类别 */
         r=/python_tracer_hash/i.test(file.name)?await ingestStackFile(file):{kind:'stack',rows:0};
       }
-      else r=file.name.toLowerCase().endsWith('.json')?await ingestJSON(file,path):await ingestCSV(file,path);
+      else r=(DEVICE_INFO_FILE.test(file.name)||file.name.toLowerCase().endsWith('.json'))?await ingestJSON(file,path):await ingestCSV(file,path);
       S.files.push({name:file.name,path,size:file.size,kind:r.kind,rows:r.rows});
       if(r.kind==='skip')toast(`跳过 ${esc(file.name)}（未识别表头）`);
     }catch(e){
@@ -1603,7 +1972,7 @@ async function importProfile(list){
 
   BIG_SKIPPED.length=0;
   if(!S.details.some(d=>d.store.n)&&S.databases.length){
-    for(const d of S.databases)if(d.opstack.length)S.details.push(databaseDetail(d));
+    for(const d of S.databases)if(d.opstack.length||d.io?.length)S.details.push(databaseDetail(d));
   }
   S.details=S.details.filter(d=>d.store.n>0);
   if(!S.details.length){
@@ -2397,7 +2766,7 @@ function dedupGain(F){
 /* =====================================================================
    PART 3 — 渲染：导航 / 导入 / 总览
    ===================================================================== */
-const TITLES={import:'导入 prof 数据',overview:'总览',structure:'模型结构推断',ops:'算子剖析',inspect:'PMU 原始指标与源码映射',
+const TITLES={import:'导入 prof 数据',overview:'总览',util:'MFU / MBU · 硬件利用率',structure:'模型结构推断',ops:'算子剖析',inspect:'PMU 原始指标与源码映射',
   comm:'通信分析',timeline:'时间轴',opt:'优化推演',gate:'A/B 可比性门禁'};
 function go(p){
   if(p!=='timeline')$('#tip').style.opacity=0;
@@ -2462,12 +2831,17 @@ function renderImport(){
   const fl=S.files.slice().sort((a,b)=>b.size-a.size);
   el.innerHTML=`
   <div id="drop">
-    <div class="ring"><span>⬆</span></div>
+    <button type="button" class="ring" aria-label="选择导入方式" aria-haspopup="dialog" aria-controls="pick-import"><span>⬆</span></button>
     <h2>导入昇腾性能数据</h2>
-    <p>首次使用可点「载入示例」体验 PMU 指标、源码定位和时间轴。<br>支持整个 <code>ASCEND_PROFILER_OUTPUT</code> 目录、多 rank 目录一起拖入<br>
+    <div class="pick-options">
+      <button class="btn primary" data-pick="dir">选择文件夹</button>
+      <button class="btn" data-pick="file">选择文件或压缩包</button>
+    </div>
+    <p>也可直接拖入文件、整个 <code>ASCEND_PROFILER_OUTPUT</code> 或多个 rank 目录<br>
        也支持 <code>.zip</code> / <code>.tar</code> / <code>.tar.gz</code>（只解需要的文件，不整包解压）<br>
        全部在浏览器本地解析，数据不出本机 · <b>每次导入会整体替换已载入的数据</b></p>
     <div class="filetypes">
+      <span><b>info.json.*</b> 芯片档位与核数</span>
       <span><b>ascend_pytorch_profiler_*.db</b> PMU / 源码</span>
       <span><b>kernel_details.csv</b> 逐算子明细</span>
       <span><b>op_summary*.csv</b> 逐算子明细</span>
@@ -2501,7 +2875,10 @@ function renderImport(){
       全部为静态识别，<b style="color:var(--am)">未实测</b>，入表前需 A/B 验证。</p></div>
   </div>`;
   const d=$('#drop');
-  d.onclick=()=>$('#file').click();
+  d.onclick=e=>{
+    if(importing||e.target.closest('[data-pick]'))return;
+    $('#pick-import').showModal();
+  };
   d.ondragover=e=>{e.preventDefault();d.classList.add('over');};
   d.ondragleave=()=>d.classList.remove('over');
   d.ondrop=async e=>{
@@ -2618,6 +2995,7 @@ function renderOverview(){
     ${kpi('暴露通信',fx(commExp/1e6,2),'s',`重叠率 ${pct(A.comm?A.comm.hiddenUs:0,commTot)}%`,'c3',commTot?commExp/commTot*100:0)}
     ${kpi('记录空档',fx(A.freeUs/1e6,2),'s',`占跨度 ${pct(A.freeUs,span)}%`,'c5',span?A.freeUs/span*100:0)}
   </div>
+  <div id="util-summary"></div>
   ${wallCard(A)}${phaseWindows(A)}${hostPanel(A)}${hotCard(A)}${gapCard(A)}
   <div class="grid g4" style="margin-top:14px">
     ${kpi('算子记录',fi(A.totalOps),'',`${A.types?A.types.length:0} 种算子类型`,'c4')}
@@ -2669,8 +3047,322 @@ function emptyBox(){
     <div style="margin-top:14px"><button class="btn primary" onclick="go('import')">前往导入</button></div></div></div>`;
 }
 function renderAll(){
-  renderChips();renderImport();renderOverview();renderStructure();renderOps();renderDiagnostics();renderComm();renderOpt();renderGate();
+  renderChips();renderImport();renderOverview();renderUtil();renderStructure();renderOps();renderDiagnostics();renderComm();renderOpt();renderGate();
   if(S.cur==='timeline')drawTimeline();
+}
+
+function utilWindowRows(A,u,periods){
+  const o=u.options;
+  // Manual totals belong to only one interval. Use the automatic numerators for comparisons.
+  const signature=JSON.stringify([o.id,o.unit,o.precision,o.sparse,o.peaks,o.bandwidth]);
+  if(u.signature!==signature){
+    u.windows=periods.filter(([id])=>id!=='custom').map(([id,label])=>{
+      const r=computeUtil(A,{...o,duration:id,model:'',traffic:''});
+      return {id,label,seconds:r.seconds,mfu:r.mfu,mbu:r.mbu,covered:pct(r.coveredUs,r.us),
+        io:pct(r.full?r.us:r.logicalUs,r.us),source:r.bLabel,count:r.total};
+    });
+    u.signature=signature;
+  }
+  const bar=(value,color)=>`<div class="util-track"><i style="width:${clamp(value||0,0,100)}%;background:var(--${color})"></i></div>${utilPercent(value)}`;
+  return `<div class="card analysis"><h3><span class="dot"></span>窗口对比<span class="sub">自动计算 · 点窗口查看明细</span></h3>
+    <div class="tbl-wrap"><table><thead><tr><th>统计窗口</th><th>秒</th><th>计算任务</th><th>等效 MFU</th><th>MBU</th><th>读写依据</th><th>计算 / 读写覆盖</th></tr></thead>
+    <tbody>${u.windows.map(w=>`<tr class="${w.id===o.duration?'util-active':''}"><td><button class="btn" data-window="${w.id}">${esc(w.label.split(' · ')[0])}</button></td>
+    <td>${utilNum(w.seconds,4)}</td><td>${fi(w.count)}</td><td>${bar(w.mfu,'cy')}</td><td>${bar(w.mbu,'vi')}</td>
+    <td>${w.source}</td><td>${w.covered}% / ${w.io}%</td></tr>`).join('')}</tbody></table></div>
+    <div class="mini">各行采用相同硬件与精度。Host 阶段允许嵌套，不可累加。手填总量仅用于当前窗口的顶部结果，切换窗口会清空总量。</div></div>`;
+}
+
+// Core labels describe complete tasks, not separate cycle counts for mixed kernels.
+function coreShares(st,indices){
+  const map=new Map();
+  let us=0;
+  for(const i of indices){
+    const core=st.get(i,'core')||'未知';
+    if(!map.has(core))map.set(core,{core,n:0,us:0});
+    const r=map.get(core);r.n++;r.us+=st.d[i];us+=st.d[i];
+  }
+  return {rows:[...map.values()].sort((a,b)=>b.us-a.us),total:indices.length,us};
+}
+function coreShareCard(A){
+  const {rows,total,us}=A.coreShares??=coreShares(A.store,A.compIdx);
+  const share=(n,d)=>fx(d>0?100*n/d:0,2);
+  const labels={AI_CORE:['Cube','cy'],AI_VECTOR_CORE:['Vector','vi'],MIX_AIC:['混合 · AIC','am'],MIX_AIV:['混合 · AIV','gr']};
+  const color=c=>`var(--${labels[c]?.[1]||'txt3'})`;
+  return `<div class="card core-share">
+    <h3><span class="dot"></span>Cube / Vector 算子占比<span class="sub">全程 · ${fi(total)} 次计算 · ${fx(us/1000,2)} ms</span></h3>
+    <div class="core-series">${rows.map(r=>`<i style="background:${color(r.core)};flex:${r.us}" title="${esc(r.core)} · ${pct(r.us,us)}%"></i>`).join('')}</div>
+    <div class="core-buttons">${rows.map(r=>`<button data-core-jump="${esc(r.core)}" title="按此核类型查看所有 Shape">
+      <span>${labels[r.core]?.[0]||'其他'} · ${esc(r.core)} ↗</span>
+      <strong style="color:${color(r.core)}">${share(r.us,us)}%</strong> ${fx(r.us/1000,2)} ms
+      <small>${fi(r.n)} 次 · 次数占比 ${share(r.n,total)}%</small></button>`).join('')}</div>
+    <div class="mini">按计算任务累计耗时统计，排除通信和启动任务。混合核单列，每次调用只计一次。点卡片查看对应 Shape。</div>
+  </div>`;
+}
+
+function rowRatios(x,r){
+  const bytes=r.full?x.measured:x.logicalN?x.logical:null;
+  return {bytes,mfu:x.ideal&&x.us>0&&(!x.withOps||x.withOps===x.n)?x.ideal*1e8/x.us:null,
+    mbu:bytes!=null&&r.bw>0&&x.us>0?bytes/10/r.bw/x.us:null};
+}
+function callNumbers(A,v,i){
+  const u=A.util,r=u.result,st=A.store,d=st.d[i],io=st.io[i]||{};
+  const est=utilTask(st,i,A.workCache.values,A.workCache.sparse);
+  const ops=positive(io.flops)||est.work,bytes=r.full?io.hbm:est.bytes;
+  const peak=r.peaks[v.precision];
+  return {ops,bytes,d,mfu:d>0&&ops&&peak?ops/1e6/peak/d*100:null,
+    mbu:bytes!=null&&r.bw&&d>0?bytes/10/r.bw/d:null};
+}
+function shapeLabel(s){
+  return String(s||'').replace(/["']/g,'').replace(/;+$/,'').replace(/;/g,' · ')||'—';
+}
+function targetResult(v,limit){
+  return !limit?'未设目标':v.p95<=limit?'达标':'超时';
+}
+function shapeState(A){
+  return A.shapeUI??={mode:'shape',q:'',core:'',sort:'us',page:0,targets:new Map()};
+}
+function openShapeTable(core='',op=''){
+  const A=S.A;
+  if(!A?.util)return;
+  if((core||op)&&A.util.options.duration!=='span'){
+    A.util.options.duration='span';A.util.options.model='';A.util.options.traffic='';
+    renderUtil();
+  }
+  const state=shapeState(A);
+  Object.assign(state,{mode:'shape',core,q:op,page:0});
+  go('util');
+  bindShapeTable(A);
+  $('#shape-card').scrollIntoView({block:'start'});
+}
+function bindShapeTable(A){
+  const r=A.util.result,s=shapeState(A),card=$('#shape-card');
+  if(s.core&&!r.cores.some(x=>x.core===s.core))s.core='';
+  const byShape=s.mode==='shape',traffic=r.full?'HBM':'逻辑';
+  const sorts=[['us','累计耗时'],['n','次数'],['mfu','MFU 从低到高'],['mbu','MBU 从低到高']];
+  if(byShape)sorts.push(['avg','均值'],['p95','P95'],['max','最慢一次']);
+  if(!sorts.some(([k])=>k===s.sort))s.sort='us';
+  const opts=(pairs,value)=>pairs.map(([k,t])=>`<option value="${esc(k)}" ${value===k?'selected':''}>${esc(t)}</option>`).join('');
+  card.innerHTML=`<h3><span class="dot"></span>算子明细
+      <div class="seg">${[['shape','按 Shape'],['type','按类型汇总']].map(([k,t])=>`<button data-mode="${k}" class="${s.mode===k?'on':''}">${t}</button>`).join('')}</div>
+      <span class="sub">${esc(A.util.windowLabel)} · ${r.full?'HBM 计数':'逻辑 I/O 估算'}</span>
+      <button class="btn" id="util-export">导出筛选结果</button></h3>
+    <div class="util-tools">
+      <input id="shape-query" aria-label="搜索算子" value="${esc(s.q)}" placeholder="${byShape?'搜算子 / Shape / 数据类型':'搜算子 / 精度'}">
+      ${byShape?`<select id="shape-core" aria-label="核类型">${opts([['','全部核类型'],...r.cores.map(c=>[c.core,c.core])],s.core)}</select>`:''}
+      <select id="shape-sort" aria-label="排序">${opts(sorts,s.sort)}</select>
+      <span id="shape-pages"></span>
+    </div>
+    <p class="mini">${byShape?'按算子类型、名称、核类型、输入输出 Shape 和数据类型拆分。缺失维度无法区分。点击「逐次」查看每次耗时、源码和利用率，设置该组的 P95 目标。':'同类算子按峰值精度、计算口径和读写数据可用性汇总，点「拆分」查看该类型全部 Shape。'}
+      MFU、MBU 均按该行累计工作量和累计耗时计算，缺少依据显示 —。手填窗口总量不参与明细。</p>
+    <div class="tbl-wrap shape-wrap"><table><thead></thead><tbody></tbody></table></div>`;
+  const columns=byShape?['算子 / 输入类型','输入 Shape','次数','累计 ms','均值 µs','P50 µs','P95 µs','最大 µs','MFU %','MBU %','P95 判定','查看']:
+    ['算子','精度','计算口径','次数','累计 ms','T op','MFU %',traffic+' GB','MBU %','查看'];
+  $('thead',card).innerHTML='<tr>'+columns.map(c=>`<th>${c}</th>`).join('')+'</tr>';
+  function data(v){
+    const a=rowRatios(v,r);
+    return byShape?[v.op,v.shape,v.n,v.us/1000,v.avg,v.p50,v.p95,v.max,a.mfu,a.mbu,targetResult(v,s.targets.get(v.key))]:
+      [v.op,v.precision,v.method,v.n,v.us/1000,v.work?v.work/1e12:null,a.mfu,a.bytes!=null?a.bytes/1e9:null,a.mbu];
+  }
+  function refresh(keepScroll=0){
+    const q=s.q.trim().toLowerCase().replace(/[\s"']/g,'');
+    const rows=(byShape?r.shapes:r.rows).filter(x=>
+      (!byShape||!s.core||x.core===s.core)&&(!q||[x.op,x.name,x.precision,x.shape,x.dtype,x.outShape,x.outType].join('|').toLowerCase().replace(/[\s"']/g,'').includes(q)));
+    const score=v=>rowRatios(v,r)[s.sort]??Infinity;
+    rows.sort((x,y)=>['mfu','mbu'].includes(s.sort)?score(x)-score(y)||y.us-x.us:y[s.sort]-x[s.sort]||y.us-x.us);
+    $('#shape-pages').innerHTML=pager(rows.length,s);
+    $$('[data-step]',card).forEach(b=>b.onclick=()=>{s.page+=Number(b.dataset.step);refresh();});
+    $('tbody',card).innerHTML=rows.slice(s.page*PAGE_ROWS,(s.page+1)*PAGE_ROWS).map(v=>{
+      const values=data(v),limit=s.targets.get(v.key);
+      const metrics=values.slice(byShape?2:3,byShape?10:9).map((x,j)=>`<td>${j===0?fi(x):utilNum(x,!byShape&&j===2?6:3)}</td>`).join('');
+      if(!byShape)return `<tr><td>${esc(v.op)}</td><td>${esc(v.precision||'—')}</td><td>${esc(v.method)}</td>${metrics}<td><button class="btn" data-split="${esc(v.op)}">拆分</button></td></tr>`;
+      const title=[v.name,v.core,v.shape,v.dtype,'→ '+v.outShape,v.outType,v.method].map(esc).join('\n');
+      return `<tr data-shape-row="${v.index}"><td class="name" title="${title}">${esc(v.op)}<small>${esc(v.core+' · '+(dtypeList(v.dtype)[0]||'—'))}</small></td>
+        <td class="shape-cell" title="${title}">${esc(shapeLabel(v.shape))}<small>→ ${esc(shapeLabel(v.outShape))}</small></td>${metrics}
+        <td>${limit?`<span class="pill ${v.p95<=limit?'g':'r'}">${targetResult(v,limit)} · ${limit} µs</span>`:'—'}</td>
+        <td><button class="btn">逐次 ↗</button></td></tr>`;
+    }).join('')||`<tr><td colspan="${columns.length}">没有匹配的算子</td></tr>`;
+    $('.shape-wrap',card).scrollTop=keepScroll;
+    $('#util-export').onclick=()=>exportTable(byShape?'utilization_shapes':'utilization',columns.slice(0,-1).concat(byShape?['名称','核','输入类型','输出 Shape','输出类型','峰值精度','计算口径','T op',traffic+' GB','P95 目标 µs']:[]),
+      rows.map(v=>byShape?[...data(v),v.name,v.core,v.dtype,v.outShape,v.outType,v.precision,v.method,v.work?v.work/1e12:null,rowRatios(v,r).bytes==null?null:rowRatios(v,r).bytes/1e9,s.targets.get(v.key)]:data(v)));
+  }
+  $('#shape-query').oninput=e=>{s.q=e.target.value;s.page=0;refresh();};
+  $('#shape-sort').onchange=e=>{s.sort=e.target.value;s.page=0;refresh();};
+  if(byShape)$('#shape-core').onchange=e=>{s.core=e.target.value;s.page=0;refresh();};
+  card.onclick=e=>{
+    const mode=e.target.closest('[data-mode]'),split=e.target.closest('[data-split]'),row=e.target.closest('[data-shape-row]');
+    if(mode||split){Object.assign(s,{mode:mode?.dataset.mode||'shape',core:'',page:0,q:split?.dataset.split??s.q});bindShapeTable(A);}
+    if(row)showCalls(A,r.shapes[+row.dataset.shapeRow],()=>refresh($('.shape-wrap',card).scrollTop));
+  };
+  refresh();
+}
+
+function showCalls(A,v,onClose){
+  const st=A.store,u=A.util,r=u.result,targets=shapeState(A).targets;
+  const dlg=document.createElement('dialog');
+  dlg.id='shape-calls';dlg.setAttribute('aria-labelledby','calls-title');
+  const state={page:0,order:'duration'};
+  const records=v.indices.map((i,j)=>({i,seq:j+1,...callNumbers(A,v,i)}));
+  const stats=rowRatios(v,r);
+  const columns=['序号','起点 ms','流','耗时 µs','MFU %','MBU %','Cube %','目标差 µs','源码'];
+  dlg.innerHTML=`<div class="calls-title"><strong id="calls-title">${esc(v.op)} · ${fi(v.n)} 次调用</strong>
+    <button class="btn" id="calls-export">导出逐次 CSV</button><button class="btn" id="calls-close" autofocus>关闭 ×</button></div>
+    <div class="calls-info"><b>${esc(v.name)}</b> · ${esc(v.core)} · ${esc(v.method)} · 峰值基准 ${esc(v.precision||'—')} · ${r.full?'HBM 计数':'逻辑读写估算'}<br>
+    输入　${esc(shapeLabel(v.shape))}　${esc(v.dtype)}<br>
+    输出　${esc(shapeLabel(v.outShape))}　${esc(v.outType)}</div>
+    <div class="calls-stats">${[['最短 µs',v.min],['均值 µs',v.avg],['P50 µs',v.p50],['P95 µs',v.p95],['最大 µs',v.max],['MFU %',stats.mfu],['MBU %',stats.mbu]].map(([label,value])=>`<span>${label}<b>${utilNum(value)}</b></span>`).join('')}</div>
+    <div class="util-tools"><label>该 Shape 的 P95 目标（µs）<input id="calls-target" type="number" min="0" step="any" placeholder="填写耗时上限" value="${targets.get(v.key)||''}"></label>
+    <button id="calls-clear" class="btn">清除目标</button><div id="calls-verdict" role="status"></div></div>
+    <p class="mini">P95 取升序第 ⌈0.95 × 次数⌉ 项，低于或等于目标即达标。目标差 = 单次实测 − 目标，正值表示超时。目标仅保留在本次导入中。</p>
+    <div class="util-tools"><select id="calls-order" aria-label="调用顺序"><option value="duration">最慢优先</option><option value="time">时间顺序</option></select>
+    <label class="slow-toggle"><input type="checkbox" id="calls-slow">只看超时</label><span id="calls-pages"></span></div>
+    <div class="tbl-wrap shape-wrap"><table><thead><tr>${columns.map(c=>`<th>${c}</th>`).join('')}<th>定位</th></tr></thead><tbody></tbody></table></div>`;
+  document.body.append(dlg);
+  const input=$('#calls-target',dlg),slow=$('#calls-slow',dlg);
+  function draw(){
+    const limit=targets.get(v.key),bad=limit?records.filter(c=>c.d>limit):[];
+    slow.disabled=!limit;
+    if(!limit)slow.checked=false;
+    $('#calls-verdict',dlg).innerHTML=limit?
+      `<span class="pill ${v.p95<=limit?'g':'r'}">P95 ${targetResult(v,limit)}</span>　${fi(bad.length)} / ${fi(records.length)} 次超时（${pct(bad.length,records.length)}%）`:
+      input.value||input.validity.badInput?'请输入大于 0 的耗时':'未设目标';
+    const list=(slow.checked?bad:records.slice()).sort((a,b)=>state.order==='duration'?b.d-a.d||a.seq-b.seq:a.seq-b.seq);
+    $('#calls-pages',dlg).innerHTML=pager(list.length,state);
+    $$('[data-step]',dlg).forEach(b=>b.onclick=()=>{state.page+=Number(b.dataset.step);draw();});
+    const cellData=c=>{
+      const src=st.sources?.[c.i];
+      return [c.seq,(st.t[c.i]-A.t0)/1000,st.get(c.i,'stream'),c.d,c.mfu,c.mbu,st.cube[c.i]>=0?st.cube[c.i]:null,limit?c.d-limit:null,src?.caller||src?.frame||''];
+    };
+    $('tbody',dlg).innerHTML=list.slice(state.page*PAGE_ROWS,(state.page+1)*PAGE_ROWS).map(c=>{
+      const a=cellData(c);
+      return `<tr><td>${c.seq}</td><td>${fx(a[1],6)}</td><td>${esc(a[2])}</td><td>${fx(c.d,3)}</td>
+        <td>${utilNum(c.mfu)}</td><td>${utilNum(c.mbu)}</td><td>${utilNum(a[6])}</td>
+        <td style="color:var(--${!limit?'txt3':c.d>limit?'rd':'gr'})">${limit&&c.d>limit?'+':''}${utilNum(a[7])}</td>
+        <td class="name">${frameLabel(a[8])}</td><td><button class="btn" data-locate="${c.i}">时间轴 ↗</button></td></tr>`;
+    }).join('')||'<tr><td colspan="10">没有超时调用</td></tr>';
+    $('.shape-wrap',dlg).scrollTop=0;
+    $('#calls-export',dlg).onclick=()=>exportTable('shape_calls',['类型','名称','核','输入 Shape','输入类型','输出 Shape','输出类型','目标 µs','峰值精度','读写依据',...columns],
+      list.map(c=>[v.op,v.name,v.core,v.shape,v.dtype,v.outShape,v.outType,limit,v.precision,r.full?'HBM':'逻辑 I/O',...cellData(c)]));
+  }
+  input.oninput=()=>{
+    const n=positive(input.value);
+    if(n)targets.set(v.key,n);else targets.delete(v.key);
+    state.page=0;draw();
+  };
+  $('#calls-clear',dlg).onclick=()=>{input.value='';input.oninput();};
+  slow.onchange=()=>{state.page=0;draw();};
+  $('#calls-order',dlg).onchange=e=>{state.order=e.target.value;state.page=0;draw();};
+  $('#calls-close',dlg).onclick=()=>dlg.close();
+  dlg.onclick=e=>{
+    const row=e.target.closest('[data-locate]');
+    if(!row)return;
+    const i=Number(row.dataset.locate);
+    dlg.close();focusTimeRange(st.t[i],st.t[i]+st.d[i]);
+  };
+  dlg.onclose=()=>{dlg.remove();onClose();};
+  draw();dlg.showModal();
+}
+
+const utilPercent=n=>Number.isFinite(n)?(n>0&&n<.001?'<0.001':n.toFixed(3))+'%':'—';
+const utilNum=(n,d=3)=>Number.isFinite(n)?n.toFixed(d):'—';
+function utilReport(u){
+  const r=u.result;
+  return ['## MFU / MBU · 单设备','',
+    '- '+(r.profile?.id||'自定义')+' · '+u.windowLabel+' · '+utilNum(r.seconds,6)+' s',
+    '- '+(u.options.device.facts||'未识别设备')+' · '+u.options.device.reason,
+    '- 计算基准 '+u.options.precision+' · '+Object.entries(r.peaks).map(([k,v])=>k+' '+v).join(' / ')+' TOp/s',
+    '- MFU '+utilPercent(r.mfu)+' · '+r.mLabel+' · 自动计算耗时覆盖 '+pct(r.coveredUs,r.us)+'%',
+    '- MBU '+utilPercent(r.mbu)+' · '+r.bLabel+' · 峰值 '+utilNum(r.bw)+' GB/s',
+    '- 自动估算按精度归一化，逻辑 I/O 不代表实测 HBM 流量。稀疏保留率 '+(u.options.sparse?u.options.sparse+'%':'未设置')+'。','',
+    '| 自动窗口 | 秒 | 等效 MFU | MBU | 读写依据 | 计算覆盖 | 读写覆盖 |',
+    '|---|---:|---:|---:|---|---:|---:|',
+    ...u.windows.map(w=>[w.label.split(' · ')[0],utilNum(w.seconds,4),utilPercent(w.mfu),utilPercent(w.mbu),w.source,w.covered+'%',w.io+'%'].join(' | ')),''];
+}
+function renderUtil(){
+  const A=S.A,el=$('#p-util');
+  if(!A?.store){el.innerHTML=emptyBox();return;}
+  if(!A.util)A.util={options:utilOptions(S.primary,S.devices)};
+  const u=A.util,o=u.options,r=u.result=computeUtil(A,o,true);
+  const periods=[['span','算子跨度'],['busy','仅计算忙碌'],...A.wall.phases.map((p,i)=>[String(i),baseName(p.frame)+' · '+fx(p.d/1e6,3)+' s']),['custom','自定义秒数']];
+  u.windowLabel=periods.find(([k])=>k===o.duration)?.[1];
+  const model=r.manualWork||r.work/1e12;
+  const mf=utilPercent(r.mfu),mb=utilPercent(r.mbu);
+  const label=r.profile?.label||'自定义';
+  const peakText=Object.entries(r.peaks).filter(([,v])=>v>0).map(([k,v])=>k+' '+v).join(' · ');
+  const select=(id,title,items)=>`<label>${title}<select id="util-${id}" data-util="${id}">${items.map(([value,text])=>`<option value="${esc(value)}" ${o[id]===value?'selected':''}>${esc(text)}</option>`).join('')}</select></label>`;
+  function field(key,title,hint,max=''){
+    const value=key.startsWith('peak-')?o.peaks[key.slice(5)]:o[key];
+    return `<label>${title}<input type="number" min="0" step="any" ${max?'max="'+max+'"':''} id="util-${key}" data-util="${key}" value="${esc(value??'')}" placeholder="${esc(hint)}"></label>`;
+  }
+  const summary=$('#util-summary');
+  if(summary)summary.innerHTML=`<button class="card util-summary" onclick="go('util')">
+    <span>${esc(label)} <small>${o.id&&o.id===o.device.id?'自动参考':'手动选择'} · ${esc(u.windowLabel)}</small></span>
+    <span>MFU <b>${mf}</b> <small>${r.mLabel}</small></span>
+    <span>MBU <b>${mb}</b> <small>${r.bLabel}</small></span><span>查看明细 →</span></button>`;
+  const warning=[];
+  if(o.id!==o.device.id)warning.push('已手动选择硬件，代入当前任务耗时进行换算，无法预测其他设备上的实测性能。');
+  if(r.manualWork&&!r.peaks[r.ref])warning.push('请选择已定义的计算基准，或手填 '+r.ref+' 峰值。');
+  if(!r.manualWork)warning.push(`按已覆盖算子的计算量估算。${r.unsupported?fi(r.unsupported)+' 条任务缺少对应精度峰值。':''}${r.rows.some(x=>x.method==='缺稀疏保留率')?'未计入稀疏 Attention，可手填有效保留率。':''}`);
+  if(!r.manualTraffic&&!r.full)warning.push(`${r.measuredN?'只有 '+fi(r.measuredN)+' 条任务有 HBM 字节，未混合两种口径。':'没有完整的 HBM 读写计数。'}逻辑 I/O 按输入读一次、输出写一次估算，忽略空槽，切片及逐元素视图按输出规模限制读取量。缓存与重复访存会影响实测值。`);
+  if(r.mfu>100||r.mbu>100)warning.push('结果超过 100%，请核对硬件、窗口和计数口径。');
+  if(!r.seconds)warning.push('缺少有效耗时，请在自定义秒数中输入。');
+  el.innerHTML=`<div class="card">
+    <h3><span class="dot"></span>硬件与计算范围<span class="sub">主分析 rank ${S.primary.rank??'—'} · 单逻辑设备</span>
+    <button class="btn" id="show-shapes">按 Shape 看单算子 ↓</button><button class="btn" id="util-reset">恢复自动识别</button></h3>
+    <div class="util-tools">
+    ${select('id','硬件档位',[['','自定义'],...DEVICE_PROFILES.map(d=>[d.id,d.label])])}
+    ${select('duration','统计窗口',periods)}
+    ${o.duration==='custom'?field('seconds','耗时 s','输入总耗时'):''}
+    ${select('precision','计算峰值',[['mixed','按算子精度归一化'],...['BF16','FP16','FP8','INT8','HF32','FP4'].map(k=>[k,k+' 统一基准'])])}
+    ${select('unit','带宽单位',[['binary','msmodeling · TiB/s'],['decimal','十进制 · TB/s']])}
+    </div>
+    <div class="mini util-evidence">${esc(o.device.facts||'未识别芯片')} · ${esc(o.device.reason)}</div>
+    <div class="mini">当前采用 ${esc(r.profile?.id||'自定义')} · Cube 峰值（TOp/s） ${esc(peakText||'待填写')} · HBM ${r.bw?fx(r.bw,2)+' GB/s':'待填写'}</div>
+    <details id="util-edit" ${u.open||!r.profile?'open':''}><summary>手动校准 · 模型计算量、访存量、稀疏率与硬件峰值</summary>
+    <div class="util-tools">
+      ${field('model','该窗口计算量 · T op','自动估算')}
+      ${field('traffic','该窗口读写总量 · GB','自动统计')}
+      ${field('sparse','稀疏 Attention 保留率 %','留空则跳过',100)}
+      ${field('bandwidth','峰值带宽 · GB/s',r.bw?fx(r.bw,3):'自定义')}
+      ${['BF16','FP16','FP8','INT8','HF32','FP4'].map(p=>field('peak-'+p,p+' · TOp/s',r.profile?.peaks[p]||'未定义')).join('')}
+    </div>
+    <div class="mini">输入后按回车或移开焦点生效。1 T op = 10¹² 次运算。手填总量只覆盖顶部结果。自动精度下手填计算量使用 BF16 峰值。切换窗口会清空手填总量。</div></details>
+  </div>
+  <div class="grid g4" style="margin-top:14px">
+    ${kpi('MFU · 算力利用率',mf,'',r.mLabel,'c1',r.mfu||0)}
+    ${kpi('MBU · 带宽利用率',mb,'',r.bLabel,'c2',r.mbu||0)}
+    ${kpi('计算吞吐',model&&r.seconds?fx(model/r.seconds,3):'—','TOp/s',model?fx(model,3)+' T op':'缺少计算量','c4')}
+    ${kpi('读写吞吐',r.bytes!=null&&r.seconds?fx(r.bytes/1e9/r.seconds,2):'—','GB/s',r.bytes!=null?fx(r.bytes/1e9,3)+' GB':'缺少流量','c5')}
+  </div>
+  <div class="card analysis">
+    <h3><span class="dot"></span>自动统计覆盖<span class="sub">${fi(r.total)} 条计算任务 · ${fx(r.seconds,6)} s</span></h3>
+    ${[['计算量',r.workN,r.coveredUs],['逻辑读写',r.logicalN,r.logicalUs]].map(([l,n,t])=>`<div class="bar-row"><div class="nm">${l} · ${fi(n)} 次</div><div class="tr"><i style="width:${pct(t,r.us)}%;background:var(--cy)"></i></div><div class="vl">${pct(t,r.us)}%</div></div>`).join('')}
+    <div class="mini">覆盖率按计算任务累计耗时加权。${warning.join(' ')}</div>
+    <details><summary>计算公式和限制</summary>
+    <p class="mini">MFU = Σ（分精度运算量 ÷ 对应 Cube 峰值）÷ 窗口时长。自动模式按 GEMM、卷积、BNSD 与单序列 TND Attention 估算，乘加计两次，INT8 按等效操作计入，FP32 矩阵操作假定 HF32。完整模型 MFU 请填该 rank 的模型理论 FLOPs，并指定统一峰值。<br>
+    MBU = 读写字节 ÷ 峰值带宽 ÷ 窗口时长。逻辑 I/O 无法反映真实 HBM 总线流量。msmodeling 档按 1024⁴ B/s 换算，十进制档按 10¹² B/s。<br>
+    计算忙碌窗口使用计算区间并集。Host 阶段按任务起点归属，异步任务可能跨界。单 rank 数据不会再除以集群卡数。</p></details>
+  </div>
+  ${utilWindowRows(A,u,periods)}
+  <div id="shape-card" class="card analysis"></div>`;
+  bindShapeTable(A);
+  $('#show-shapes').onclick=()=>openShapeTable();
+  $$('[data-window]',el).forEach(b=>b.onclick=()=>{
+    const select=$('#util-duration');
+    if(select.value!==b.dataset.window){select.value=b.dataset.window;select.dispatchEvent(new Event('change'));}
+    $('#view').scrollTop=0;
+  });
+  $('#util-reset').onclick=()=>{delete A.util;renderUtil();};
+  $$('[data-util]',el).forEach(input=>input.onchange=()=>{
+    const k=input.dataset.util,v=input.value;
+    if(input.type==='number'&&v!==''&&(!positive(v)||!input.checkValidity())){
+      toast('请输入有效正数，百分比不能超过 100%。','err');renderUtil();return;
+    }
+    u.open=$('#util-edit').open;
+    if(k==='id'){o.peaks={};o.bandwidth='';}
+    if(k==='duration'){o.model='';o.traffic='';}
+    if(k.startsWith('peak-'))o.peaks[k.slice(5)]=v;else o[k]=v;
+    renderUtil();
+  });
 }
 
 /* =====================================================================
@@ -3111,6 +3803,7 @@ function renderOps(){
   const sk=opsFilter.sort;
   rows=rows.slice().sort((a,b)=>sk==='cnt'?b.cnt-a.cnt:sk==='avg'?b.avg-a.avg:sk==='cube'?b.cube-a.cube:b.tot-a.tot);
   el.innerHTML=`
+  ${coreShareCard(A)}
   <div class="card">
     <h3><span class="dot"></span>算子类型明细
       <span class="sub">${rows.length} / ${A.types.length} 种</span>
@@ -3131,9 +3824,9 @@ function renderOps(){
     </div>
     <div class="tbl-wrap" style="max-height:520px">
       <table><thead><tr><th>算子类型</th><th>类别</th><th>次数</th><th>总耗时(s)</th><th>占比</th>
-        <th>单次(ms)</th><th>最大(ms)</th><th>cube</th><th>mac</th><th>mte2</th><th>核</th><th>输入 shape</th></tr></thead><tbody>
+        <th>均值(ms)</th><th>最大(ms)</th><th>cube</th><th>mac</th><th>mte2</th><th>核</th><th>输入 Shape 示例</th></tr></thead><tbody>
       ${rows.map(t=>`<tr>
-        <td class="name" title="${esc(t.ty)}">${esc(t.ty)}</td><td>${catPill(t.cat)}</td>
+        <td class="name" title="${esc(t.ty)}"><button class="shape-link" data-op-shapes="${esc(t.ty)}">${esc(t.ty)} ↗</button></td><td>${catPill(t.cat)}</td>
         <td>${fi(t.cnt)}</td><td>${fx(t.tot/1e6,3)}</td><td>${pct(t.tot,dev)}%</td>
         <td>${fx(t.avg/1000,3)}</td><td>${fx(t.max/1000,2)}</td>
         <td>${t.cube>=0?fx(t.cube,1)+'%':'—'}</td><td>${t.mac>=0?fx(t.mac,3):'—'}</td><td>${t.mte2>=0?fx(t.mte2,3):'—'}</td>
@@ -3141,14 +3834,14 @@ function renderOps(){
         <td class="name" style="max-width:200px" title="${esc(t.shape)}">${esc(t.shape||'—')}</td></tr>`).join('')}
       </tbody></table>
     </div>
-    <div class="note"><b>列说明</b>：cube = cube_utilization(%)，mac = aic_mac_ratio，mte2 = 访存占比。
+    <div class="note">点算子名称查看各 Shape 和逐次调用。cube = cube_utilization(%)，mac = aic_mac_ratio，mte2 = 访存占比。
     cube 高 → 算力密集；mte2 高 → 访存密集；单次极短而次数巨大 → launch/同步开销。</div>
   </div>
 
   <div class="card" style="margin-top:14px">
     <h3><span class="dot"></span>通信 / launch 算子<span class="sub">不计入 device 计算占比</span></h3>
     <div class="tbl-wrap" style="max-height:260px">
-      <table><thead><tr><th>算子类型</th><th>次数</th><th>总耗时(s)</th><th>单次(ms)</th><th>最大(ms)</th><th>核</th></tr></thead><tbody>
+      <table><thead><tr><th>算子类型</th><th>次数</th><th>总耗时(s)</th><th>均值(ms)</th><th>最大(ms)</th><th>核</th></tr></thead><tbody>
       ${commRows.map(t=>`<tr><td class="name">${esc(t.ty)}</td><td>${fi(t.cnt)}</td><td>${fx(t.tot/1e6,3)}</td>
         <td>${fx(t.avg/1000,3)}</td><td>${fx(t.max/1000,2)}</td><td>${esc(t.core||'—')}</td></tr>`).join('')}
       </tbody></table>
@@ -3165,6 +3858,8 @@ function renderOps(){
   $('#ops-q').oninput=e=>{opsFilter.q=e.target.value;const p=e.target.selectionStart;renderOps();const n=$('#ops-q');n.focus();n.setSelectionRange(p,p);};
   $$('#ops-cat button').forEach(b=>b.onclick=()=>{opsFilter.cat=b.dataset.c;renderOps();});
   $$('#ops-sort button').forEach(b=>b.onclick=()=>{opsFilter.sort=b.dataset.s;renderOps();});
+  $$('[data-core-jump]',el).forEach(b=>b.onclick=()=>openShapeTable(b.dataset.coreJump));
+  $$('[data-op-shapes]',el).forEach(b=>b.onclick=()=>openShapeTable('',b.dataset.opShapes));
   const eo=$('#exp-ops');if(eo)eo.onclick=exportOpsCSV;
 }
 
@@ -3620,9 +4315,13 @@ function drawTimeline(){
 function loadDemo(){
   resetState();
   const st=new OpStore(1<<16);
+  st.chip='ATLAS_350_425T_112G';
   let t=1e6;
   const add=(ty,d,core,shape,cat)=>{
-    st.push(t,d,0,ty,ty,core,'1',shape||'','',-1,-1,-1);
+    const args=shape.split(';'),dtype=args.map(()=>'BF16').join(';');
+    const out=/Matmul/i.test(ty)?args[0].split(',')[0]+','+args[1].split(',')[0]:args[0];
+    st.io[st.n]={outShape:out,outType:'BF16'};
+    st.push(t,d,0,ty,ty,core,'1',shape||'',dtype,-1,-1,-1);
     t+=d+(cat==='gap'?0:0.4);
   };
   const LAYERS=50,STEPS=3;
@@ -3630,7 +4329,7 @@ function loadDemo(){
     ['RmsNorm',120,'AI_VECTOR_CORE','1,4096,5120'],
     ['Transpose',60,'AI_VECTOR_CORE','4096,16,128;3'],
     ['RotaryPositionEmbedding',90,'AI_VECTOR_CORE','1,16,4096,128'],
-    ['FlashAttentionScore',48000,'MIX_AIC','1,16,4096,128;1,2,4096,128'],
+    ['FlashAttentionScore',48000,'MIX_AIC','1,16,4096,128;1,2,4096,128;1,2,4096,128'],
     ['Transpose',70,'AI_VECTOR_CORE','16,4096,128;3'],
     ['MatMulV3',2100,'AI_CORE','4096,2048;5120,2048'],
     ['hcom_alltoall_AicpuKernel',1400,'COMMUNICATION',''],
@@ -3673,7 +4372,7 @@ function loadDemo(){
     const op=st.get(i,'type'),core=st.get(i,'core'),shape=st.get(i,'shape');
     if(core==='COMMUNICATION'||core==='AI_CPU')continue;
     const key=JSON.stringify([op,core,shape]);
-    if(!groups.has(key))groups.set(key,{op,name:op,core,shape,dtype:'',values:[],totUs:0,maxUs:0});
+    if(!groups.has(key))groups.set(key,{op,name:op,core,shape,dtype:st.get(i,'dtype'),values:[],totUs:0,maxUs:0});
     const v=groups.get(key);
     v.values.push(st.d[i]);v.totUs+=st.d[i];
     if(st.d[i]>v.maxUs){v.maxUs=st.d[i];v.worst=st.t[i];}
@@ -3785,6 +4484,7 @@ function exportReport(){
   L.push(`- 总跨度：${fx(A.spanUs/1e6,3)}s（计算忙碌 ${fx(A.busyUs/1e6,3)}s / 无计算或通信记录 ${fx(A.freeUs/1e6,3)}s）`);
   if(A.steps&&A.steps.length)L.push(`- 推断结构：${A.steps.length} 重复段 × ${A.layersPerStep} 次 attention（锚点间隔中位数 ${A.layerPeriod} 算子）`);
   L.push('','> 全部收益为静态识别，**未实测**。prof 口径含采集开销，需关闭采集复测。','');
+  if(A.util) L.push(...utilReport(A.util));
   if(A.wall){
     const w=A.wall;
     L.push('## 时间分解与源码定位','',
@@ -3864,20 +4564,30 @@ function bgfx(){
 
 /* ---------- 启动 ---------- */
 $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
-$('#btn-add').onclick=()=>$('#file').click();
-$('#btn-dir').onclick=()=>$('#dir').click();
-$('#dir').onchange=async e=>{
-  const list=Array.from(e.target.files).map(f=>({file:f,path:f.webkitRelativePath||f.name}));
-  e.target.value='';
-  await ingestAll(list);
-};
+function openImportPicker(kind){
+  if(importing)return;
+  const chooser=$('#pick-import');
+  if(chooser.open)chooser.close();
+  const input=kind==='dir'?$('#dir'):$('#file');
+  if(kind==='dir'&&!('webkitdirectory' in input)){
+    toast('当前浏览器不支持文件夹选择，请拖入目录、选择压缩包，或使用 Edge / Chrome 打开。','err');
+    return;
+  }
+  input.click();
+}
+$('#btn-add').onclick=()=>openImportPicker('file');
+$('#btn-dir').onclick=()=>openImportPicker('dir');
+document.addEventListener('click',e=>{
+  const pick=e.target.closest('[data-pick]');
+  if(pick)openImportPicker(pick.dataset.pick);
+});
 $('#btn-demo').onclick=loadDemo;
 $('#btn-clear').onclick=()=>{resetState();renderAll();go('import');toast('已清空全部数据');};
 $('#btn-export').onclick=exportReport;
-$('#file').onchange=async e=>{
+$('#dir').onchange=$('#file').onchange=async e=>{
   const list=Array.from(e.target.files).map(f=>({file:f,path:f.webkitRelativePath||f.name}));
   e.target.value='';
-  await ingestAll(list);
+  if(list.length)await ingestAll(list);
 };
 window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>e.preventDefault());

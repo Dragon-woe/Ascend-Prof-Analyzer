@@ -82,6 +82,7 @@ function exportReport(){
   L.push(`- 总跨度：${fx(A.spanUs/1e6,3)}s（计算忙碌 ${fx(A.busyUs/1e6,3)}s / 无计算或通信记录 ${fx(A.freeUs/1e6,3)}s）`);
   if(A.steps&&A.steps.length)L.push(`- 推断结构：${A.steps.length} 重复段 × ${A.layersPerStep} 次 attention（锚点间隔中位数 ${A.layerPeriod} 算子）`);
   L.push('','> 全部收益为静态识别，**未实测**。prof 口径含采集开销，需关闭采集复测。','');
+  if(A.util) L.push(...utilReport(A.util));
   if(A.wall){
     const w=A.wall;
     L.push('## 时间分解与源码定位','',

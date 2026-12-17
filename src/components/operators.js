@@ -9,6 +9,7 @@ function renderOps(){
   const sk=opsFilter.sort;
   rows=rows.slice().sort((a,b)=>sk==='cnt'?b.cnt-a.cnt:sk==='avg'?b.avg-a.avg:sk==='cube'?b.cube-a.cube:b.tot-a.tot);
   el.innerHTML=`
+  ${coreShareCard(A)}
   <div class="card">
     <h3><span class="dot"></span>算子类型明细
       <span class="sub">${rows.length} / ${A.types.length} 种</span>
@@ -29,9 +30,9 @@ function renderOps(){
     </div>
     <div class="tbl-wrap" style="max-height:520px">
       <table><thead><tr><th>算子类型</th><th>类别</th><th>次数</th><th>总耗时(s)</th><th>占比</th>
-        <th>单次(ms)</th><th>最大(ms)</th><th>cube</th><th>mac</th><th>mte2</th><th>核</th><th>输入 shape</th></tr></thead><tbody>
+        <th>均值(ms)</th><th>最大(ms)</th><th>cube</th><th>mac</th><th>mte2</th><th>核</th><th>输入 Shape 示例</th></tr></thead><tbody>
       ${rows.map(t=>`<tr>
-        <td class="name" title="${esc(t.ty)}">${esc(t.ty)}</td><td>${catPill(t.cat)}</td>
+        <td class="name" title="${esc(t.ty)}"><button class="shape-link" data-op-shapes="${esc(t.ty)}">${esc(t.ty)} ↗</button></td><td>${catPill(t.cat)}</td>
         <td>${fi(t.cnt)}</td><td>${fx(t.tot/1e6,3)}</td><td>${pct(t.tot,dev)}%</td>
         <td>${fx(t.avg/1000,3)}</td><td>${fx(t.max/1000,2)}</td>
         <td>${t.cube>=0?fx(t.cube,1)+'%':'—'}</td><td>${t.mac>=0?fx(t.mac,3):'—'}</td><td>${t.mte2>=0?fx(t.mte2,3):'—'}</td>
@@ -39,14 +40,14 @@ function renderOps(){
         <td class="name" style="max-width:200px" title="${esc(t.shape)}">${esc(t.shape||'—')}</td></tr>`).join('')}
       </tbody></table>
     </div>
-    <div class="note"><b>列说明</b>：cube = cube_utilization(%)，mac = aic_mac_ratio，mte2 = 访存占比。
+    <div class="note">点算子名称查看各 Shape 和逐次调用。cube = cube_utilization(%)，mac = aic_mac_ratio，mte2 = 访存占比。
     cube 高 → 算力密集；mte2 高 → 访存密集；单次极短而次数巨大 → launch/同步开销。</div>
   </div>
 
   <div class="card" style="margin-top:14px">
     <h3><span class="dot"></span>通信 / launch 算子<span class="sub">不计入 device 计算占比</span></h3>
     <div class="tbl-wrap" style="max-height:260px">
-      <table><thead><tr><th>算子类型</th><th>次数</th><th>总耗时(s)</th><th>单次(ms)</th><th>最大(ms)</th><th>核</th></tr></thead><tbody>
+      <table><thead><tr><th>算子类型</th><th>次数</th><th>总耗时(s)</th><th>均值(ms)</th><th>最大(ms)</th><th>核</th></tr></thead><tbody>
       ${commRows.map(t=>`<tr><td class="name">${esc(t.ty)}</td><td>${fi(t.cnt)}</td><td>${fx(t.tot/1e6,3)}</td>
         <td>${fx(t.avg/1000,3)}</td><td>${fx(t.max/1000,2)}</td><td>${esc(t.core||'—')}</td></tr>`).join('')}
       </tbody></table>
@@ -63,6 +64,8 @@ function renderOps(){
   $('#ops-q').oninput=e=>{opsFilter.q=e.target.value;const p=e.target.selectionStart;renderOps();const n=$('#ops-q');n.focus();n.setSelectionRange(p,p);};
   $$('#ops-cat button').forEach(b=>b.onclick=()=>{opsFilter.cat=b.dataset.c;renderOps();});
   $$('#ops-sort button').forEach(b=>b.onclick=()=>{opsFilter.sort=b.dataset.s;renderOps();});
+  $$('[data-core-jump]',el).forEach(b=>b.onclick=()=>openShapeTable(b.dataset.coreJump));
+  $$('[data-op-shapes]',el).forEach(b=>b.onclick=()=>openShapeTable('',b.dataset.opShapes));
   const eo=$('#exp-ops');if(eo)eo.onclick=exportOpsCSV;
 }
 

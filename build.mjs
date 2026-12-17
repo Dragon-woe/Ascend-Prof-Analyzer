@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const read = file => readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const modules = [
-  'core','parser/import','analyzer/intervals','components/host',
+  'core','analyzer/hardware','analyzer/utilization','parser/import','analyzer/intervals','components/host',
   'analyzer/profile','analyzer/structure','analyzer/findings',
-  'components/overview','components/structure','pmu/metrics',
+  'components/overview','components/util-windows','components/shape-detail','components/shape-calls','components/utilization','components/structure','pmu/metrics',
   'components/operators','components/comparison','timeline/canvas',
   'demo','export','app'
 ];
