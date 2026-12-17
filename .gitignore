@@ -1,0 +1,27 @@
+# Local captures and generated reports
+*.db*
+*.sqlite*
+*.zip
+*.tar*
+*.gz
+*.tgz
+*.csv
+*.json
+*.log
+*.trace
+*.html
+!src/components/page.html
+!dist/prof-analyzer.html
+*.md
+!README.md
+!README_EN.md
+!CHANGELOG.md
+!examples/README.md
+!docs/metrics.md
+*.pem
+*.key
+.env*
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROF·X · Ascend Profile Analyzer</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<canvas id="bgfx"></canvas>
+<div id="prog"><i></i></div>
+
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>PROF<b>·X</b></h1>
+        <p>昇腾性能分析 · v1.0.0</p>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-p="import" class="on"><span class="ic">◈</span>导入<span class="badge" id="b-files">0</span></button>
+      <button data-p="overview"><span class="ic">◎</span>总览</button>
+      <button data-p="structure"><span class="ic">❖</span>模型结构</button>
+      <button data-p="ops"><span class="ic">▤</span>算子剖析</button>
+      <button data-p="inspect"><span class="ic">▥</span>PMU / 源码</button>
+      <button data-p="comm"><span class="ic">⇄</span>通信<span class="badge" id="b-comm">—</span></button>
+      <button data-p="timeline"><span class="ic">▭</span>时间轴</button>
+      <button data-p="opt"><span class="ic">✦</span>优化推演<span class="badge" id="b-opt">—</span></button>
+      <button data-p="gate"><span class="ic">⇄</span>A/B 门禁<span class="badge" id="b-gate">—</span></button>
+    </nav>
+    <div class="side-foot">
+      <b>本地解析</b> · 数据不出本机<br>
+      <span id="foot-stat">等待导入</span>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div id="topbar">
+      <div class="ttl"><b id="pg-title">导入 prof 数据</b></div>
+      <div class="chips" id="chips"></div>
+      <button class="btn" id="btn-demo">载入示例</button>
+      <button class="btn" id="btn-add">导入数据</button>
+      <button class="btn" id="btn-dir">导入文件夹</button>
+      <button class="btn" id="btn-clear">清空</button>
+      <button class="btn primary" id="btn-export">导出报告</button>
+    </div>
+    <div id="demo-bar" hidden>当前显示的是<b>合成示例数据</b>，不是你的 prof。拖入文件或点「导入数据」后会被真实数据替换。</div>
+    <div id="view">
+      <section class="page on" id="p-import"></section>
+      <section class="page" id="p-overview"></section>
+      <section class="page" id="p-structure"></section>
+      <section class="page" id="p-ops"></section>
+      <section class="page" id="p-inspect"></section>
+      <section class="page" id="p-comm"></section>
+      <section class="page" id="p-timeline"></section>
+      <section class="page" id="p-opt"></section>
+      <section class="page" id="p-gate"></section>
+    </div>
+  </main>
+</div>
+
+<div id="import-stage" role="status"></div>
+<div id="toast"></div>
+<div class="tip" id="tip"></div>
+<input type="file" id="file" multiple hidden>
+<input type="file" id="dir" webkitdirectory directory multiple hidden>
+
+<!-- {{LICENSE}} -->
+<script type="text/plain" id="sql-engine">{{ENGINE}}</script>
+<script type="text/plain" id="sql-wasm">{{WASM}}</script>
+<script type="text/plain" id="sql-worker">{{WORKER}}</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>

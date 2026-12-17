@@ -1,0 +1,38 @@
+name: Offline build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node build.mjs
+      - run: node --test tests/profile.test.mjs
+      - run: git diff --exit-code -- dist/prof-analyzer.html
+  release:
+    needs: test
+    if: github.event_name == 'push' && github.event.repository.private && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release PROF·X v1.0.0'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Attach the verified single-file build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            gh release create "$GITHUB_REF_NAME" dist/prof-analyzer.html --verify-tag --title "PROF·X $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+          elif ! gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release create v1.0.0 dist/prof-analyzer.html --target "$GITHUB_SHA" --title "PROF·X v1.0.0" --notes-file CHANGELOG.md
+          fi
